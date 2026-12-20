@@ -199,7 +199,6 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
     <nav>
       <button data-page="exec" class="on">Dashboard</button>
       <button data-page="entry">บันทึกผล KPI</button>
-      <button data-page="track">ติดตามการส่งข้อมูล</button>
       <button data-page="setup">ทะเบียน KPI</button>
       <button data-page="tools">ส่งออก / นำเข้า</button>
       <button data-page="users" id="nav-users" class="hide">ผู้ใช้งาน</button>
@@ -619,7 +618,6 @@ function editKpi(id,cat){const k=id?KPIS.find(x=>x.id===id):{id:'',cat:cat||E.ca
   <span></span><div class="su-prev" id="f-prev"></div></div></div>
   <div class="su-sec"><h3>3. วิธีคิดผลสะสม</h3><div class="form">
   <label for="f-agg">คิดผลสะสมแบบ</label><div><select id="f-agg">${o(AGG,k.agg)}</select><div class="mut" id="f-aggh" style="font-size:12.5px;margin-top:4px"></div></div>
-  <label for="f-freq">ความถี่การส่งข้อมูล</label><div><select id="f-freq">${o(FREQ,freqOf(k))}</select><div class="mut" style="font-size:12.5px;margin-top:4px">ใช้ในหน้า "ติดตามการส่งข้อมูล" เพื่อดูว่าแผนกส่งครบตามกำหนดหรือไม่</div></div>
   <label for="f-sc">นับรวมคะแนนภาพรวม</label><select id="f-sc"><option value="">อัตโนมัติ (นับเมื่อมีเป้าหมาย)</option><option value="1" ${k.inScore===true?'selected':''}>นับรวม</option><option value="0" ${k.inScore===false?'selected':''}>ไม่นับรวม</option></select></div></div>
   <div class="right" style="justify-content:space-between">${id?'<button class="btn ghost sm su-del" id="f-d">ลบ KPI นี้</button>':'<span></span>'}<span style="display:flex;gap:8px"><button class="btn ghost" id="f-c">ยกเลิก</button><button class="btn" id="f-s">บันทึก</button></span></div>`);
   const sync=()=>{const op=$('f-op').value,u=$('f-unit').value.trim(),t=$('f-t').value,t2=$('f-t2').value;$('f-t2w').style.display=op==='range'?'':'none';$('f-t').disabled=op==='none';
@@ -630,7 +628,7 @@ function editKpi(id,cat){const k=id?KPIS.find(x=>x.id===id):{id:'',cat:cat||E.ca
 async function saveKpi(id){const g=x=>$(x).value.trim();if(!g('f-name'))return toast('กรุณาใส่ชื่อ KPI');
   const op=g('f-op');if(op!=='none'&&g('f-t')==='')return toast('กรุณาใส่ค่าเป้าหมาย');
   const num=x=>g(x)===''?null:+g(x);
-  const obj={cat:g('f-cat'),name:g('f-name'),unit:g('f-unit'),op,target:num('f-t'),target2:num('f-t2'),agg:g('f-agg'),owner:g('f-owner'),freq:g('f-freq'),inScore:g('f-sc')===''?null:g('f-sc')==='1'};
+  const obj={cat:g('f-cat'),name:g('f-name'),unit:g('f-unit'),op,target:num('f-t'),target2:num('f-t2'),agg:g('f-agg'),owner:g('f-owner'),inScore:g('f-sc')===''?null:g('f-sc')==='1'};
   let nid=id;if(!nid){let n=1;while(KPIS.some(k=>k.id==='K'+String(n).padStart(2,'0')))n++;nid='K'+String(n).padStart(2,'0');
     const same=KPIS.filter(k=>k.cat===obj.cat);obj.ord=same.length?Math.max(...same.map(k=>k.ord||0))+1:KPIS.length+1}
   else obj.ord=KPIS.find(k=>k.id===id).ord;
