@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KPI Tracker โรงพยาบาล</title>
+<title>HOSPITAL PERFORMANCE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="x-claude-search" content="ระบบบันทึกและแสดงผลตัวชี้วัด KPI ของโรงพยาบาลแบบออนไลน์ แต่ละแผนกกรอกผลรายเดือนในตาราง ระบบเทียบเป้าหมาย คำนวณค่าสะสมและคะแนนภาพรวมอัตโนมัติ พร้อมหน้านำเสนอผู้บริหารแบบสไลด์ 16:9 หน้าเดียว 10 หมวด มาตรวัดคะแนนภาพรวม กราฟแนวโน้ม และ Top Management Attention. A KPI tracker and scorecard with monthly data entry grid and executive dashboard.">
@@ -174,7 +174,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
 </head>
 <body>
 <div id="login" class="lg"><form id="lg-form" class="lg-box">
-  <h1 style="color:var(--head)">KPI Tracker</h1><div class="mut" style="margin-bottom:14px">ระบบบันทึกและติดตามตัวชี้วัด · ศูนย์ข้อมูลคุณภาพ</div>
+  <h1 style="color:var(--head)">HOSPITAL PERFORMANCE</h1><div class="mut" style="margin-bottom:14px">ระบบบันทึกและติดตามตัวชี้วัด · ศูนย์ข้อมูลคุณภาพ</div>
   <label for="lg-user">ชื่อผู้ใช้</label><input type="text" id="lg-user" autocomplete="username" required>
   <label for="lg-pass">รหัสผ่าน</label><input type="password" id="lg-pass" autocomplete="current-password" required>
   <button class="btn" type="submit" style="width:100%;margin-top:14px">เข้าสู่ระบบ</button>
@@ -183,7 +183,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
 <header>
   <div class="top">
     <div>
-      <h1>KPI Tracker โรงพยาบาล</h1>
+      <h1>HOSPITAL PERFORMANCE</h1>
       <div class="sub">ระบบบันทึกและติดตามตัวชี้วัด · ศูนย์ข้อมูลคุณภาพ · <span id="who"></span> <button id="btn-pw" class="hide" style="background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;margin-left:6px">เปลี่ยนรหัสผ่าน</button> <button id="btn-out" class="hide" style="background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;margin-left:6px">ออกจากระบบ</button></div>
     </div>
     <nav>
@@ -813,7 +813,7 @@ window.claude={use:async n=>({db:SBDB,user:SBUSER,downloads:SBDL})[n]||null};
 /* ---------- login ---------- */
 async function loadMe(){const{data:{user:u}}=await sb.auth.getUser();if(!u)return false;
   const{data}=await sb.from('dash_members').select('role,dept,display_name').eq('user_id',u.id).maybeSingle();
-  if(!data){$('lg-msg').textContent='บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้ KPI Tracker กรุณาติดต่อศูนย์ข้อมูลคุณภาพ';await sb.auth.signOut();return false}
+  if(!data){$('lg-msg').textContent='บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้ระบบ HOSPITAL PERFORMANCE กรุณาติดต่อศูนย์ข้อมูลคุณภาพ';await sb.auth.signOut();return false}
   myRole=data.role;myDept=data.dept;MEMBERS[u.id]=data.display_name;
   if(myRole==='admin'){const{data:all}=await sb.from('dash_members').select('user_id,display_name');(all||[]).forEach(m=>MEMBERS[m.user_id]=m.display_name)}
   if(myDept&&myRole==='editor'&&!LS.get('kpi.owner')){LS.set('kpi.owner',myDept);E.owner=myDept}
@@ -858,7 +858,7 @@ $('p-users').addEventListener('click',async e=>{const b=e.target.closest('button
   if(b.dataset.ue)return userForm(JSON.parse(b.dataset.ue));
   if(b.dataset.ur){openModal(`<h2>ตั้งรหัสผ่านใหม่</h2><input type="text" id="rp" placeholder="อย่างน้อย 8 ตัว" style="width:100%" autocomplete="off"><div class="right"><button class="btn ghost" id="rp-c">ยกเลิก</button><button class="btn" id="rp-s">บันทึก</button></div>`);
     $('rp-c').onclick=closeModal;$('rp-s').onclick=async()=>{try{await fn({action:'reset',user_id:b.dataset.ur,password:$('rp').value});closeModal();toast('ตั้งรหัสใหม่แล้ว')}catch(x){tell('ไม่สำเร็จ: '+x.message)}};return}
-  if(b.dataset.ux){if(!await ask(`ถอนสิทธิ์ "${b.dataset.un}" ออกจาก KPI Tracker?`,'ถอนสิทธิ์'))return;try{await fn({action:'remove',user_id:b.dataset.ux});toast('ถอนสิทธิ์แล้ว');renderUsers()}catch(x){tell('ไม่สำเร็จ: '+x.message)}}});
+  if(b.dataset.ux){if(!await ask(`ถอนสิทธิ์ "${b.dataset.un}" ออกจากระบบ HOSPITAL PERFORMANCE?`,'ถอนสิทธิ์'))return;try{await fn({action:'remove',user_id:b.dataset.ux});toast('ถอนสิทธิ์แล้ว');renderUsers()}catch(x){tell('ไม่สำเร็จ: '+x.message)}}});
 
 /* ---------- boot ---------- */
 function sortK(a){const ci=c=>{const i=CATS.findIndex(x=>x.id===c);return i<0?999:i};return a.slice().sort((x,y)=>ci(x.cat)-ci(y.cat)||(x.ord||0)-(y.ord||0)||x.id.localeCompare(y.id))}
