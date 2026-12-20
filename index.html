@@ -134,6 +134,16 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
 .bd-fin td:first-child,.bd-fin th:first-child{text-align:left}
 .bd-ft{background:#16266B;color:#fff;display:flex;justify-content:space-between;gap:20px;padding:8px 18px;font-size:12px;height:38px;align-items:center}
 .bd-ft b{color:#f5c518;margin-right:6px}
+.kd-tabs{display:flex;gap:6px;margin:12px 0 10px;border-bottom:2px solid var(--line)}.kd-tabs button{border:0;background:none;padding:8px 16px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}.kd-tabs button.on{color:var(--navy);border-color:var(--navy)}
+.kd-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kd-sum div{background:light-dark(#f3f5fa,#1b2140);border-radius:10px;padding:8px;text-align:center}.kd-sum b{display:block;font-size:24px}.kd-sum span{font-size:12.5px;color:var(--mut)}.kd-sum .ok b{color:var(--ok)}.kd-sum .bad b{color:var(--bad)}
+.kd-h{margin:14px 0 6px;font-size:15px}.kd-note{white-space:pre-wrap;background:light-dark(#f6f7fb,#1b2140);border-radius:8px;padding:10px 12px}.kd-miss{color:var(--bad);font-style:italic}.mn-item[data-gm]{cursor:pointer}
+.kd-mbar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}.kd-mbar button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer;position:relative}.kd-mbar button.ok{border-color:var(--ok);color:var(--ok)}.kd-mbar button.bad{border-color:var(--bad);color:var(--bad)}.kd-mbar button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.kd-mbar button.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#f59e0b}
+.kd-month{border-left:6px solid var(--na);background:light-dark(#f6f7fb,#1b2140);border-radius:10px;padding:12px 14px}.kd-month.ok{border-color:var(--ok)}.kd-month.bad{border-color:var(--bad)}.kd-mh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.kd-mh>b{font-size:18px}.kd-mt{white-space:pre-wrap;font-size:15px;line-height:1.55}
+.bd-c{position:relative}.bd-zoom{position:absolute;top:4px;right:4px;z-index:3;width:24px;height:24px;border-radius:6px;border:0;background:rgba(22,38,107,.08);color:#16266B;cursor:pointer;font-size:13px;line-height:24px;padding:0;opacity:.55}.bd-c:hover .bd-zoom{opacity:1;background:#16266B;color:#fff}
+#x-focus{position:absolute;inset:0;z-index:6;background:rgba(8,12,32,.72);display:none}#x-focus.on{display:block}#x-wrap #x-focus .bd.bd-fz{position:absolute;width:auto;height:auto;background:transparent;transform-origin:0 0;left:0;top:0}#x-focus .bd-fz>.bd-c{box-shadow:0 10px 40px rgba(0,0,0,.45)}#x-focus .bd-zoom{display:none}
+#x-fclose{position:absolute;top:12px;right:14px;z-index:7;background:#fff;color:#16266B;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+#x-lens{position:absolute;z-index:5;width:300px;height:300px;border-radius:50%;overflow:hidden;pointer-events:none;border:4px solid #f5c518;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;background:#eef1f7}#x-wrap #x-lens .bd{position:absolute;left:0;top:0;transform-origin:0 0}
+#x-lensbtn.on{background:#f5c518;color:#16266B;border-color:#f5c518}
 #x-tip{position:absolute;pointer-events:none;background:#111827;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;display:none;z-index:5;max-width:280px;white-space:pre-line}
 .lg{position:fixed;inset:0;background:var(--head);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
 .lg-box{background:var(--panel);border-radius:14px;padding:28px;width:min(380px,100%);display:flex;flex-direction:column;gap:6px}
@@ -173,10 +183,11 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
     <label>ปี พ.ศ. <select id="x-year"></select></label>
     <label>ข้อมูล ณ เดือน <select id="x-month"></select></label>
     <button class="btn" id="x-full">เต็มจอ (นำเสนอ)</button>
+    <button class="btn ghost" id="x-lensbtn" title="เปิด/ปิดแว่นขยาย เลื่อนเมาส์ไปบนสไลด์เพื่อส่องจุดที่ต้องการ">🔍 แว่นขยาย</button>
     <button class="btn ghost hide" id="x-cfg">แก้ข้อความหัวสไลด์</button>
     <span class="mut">คลิก KPI = ดูกราฟแนวโน้ม · คลิกมาตรวัด = ดูที่มาคะแนน · ชี้จุดบนกราฟ = ดูค่า</span>
   </div>
-  <div id="x-wrap"><div id="x-board" class="bd"></div><div id="x-tip"></div></div>
+  <div id="x-wrap"><div id="x-board" class="bd"></div><div id="x-tip"></div><div id="x-lens"></div><div id="x-focus"><button id="x-fclose">✕ ปิดโฟกัส (Esc)</button></div></div>
 </section>
 
 <section id="p-dash" class="hide">
@@ -350,24 +361,46 @@ function spark(k,y,u){const pts=months(k.id,y).slice(0,u+1).map((v,i)=>({v,i})).
   return `<svg width="${W}" height="${H}"><polyline fill="none" stroke="var(--mut)" stroke-width="1.5" points="${pts.map(p=>X(p.i)+','+Y(p.v)).join(' ')}"/><circle cx="${X(l.i)}" cy="${Y(l.v)}" r="3.2" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/></svg>`}
 $('d-cats').addEventListener('click',e=>{const r=e.target.closest('[data-kpi]');if(r)kpiDetail(r.dataset.kpi)});
 $('d-year').onchange=e=>setYear(+e.target.value);$('d-month').onchange=e=>{D.m=+e.target.value;D.picked=true;renderDash()};
-async function kpiDetail(id){const k=KPIS.find(x=>x.id===id);if(!k)return;const y=D.y,vals=months(id,y),r=val(id,y),W=720,H=250,P=42;
+async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)return;const y=D.y,vals=months(id,y),r=val(id,y)||{},W=720,H=250,P=42;
   const nums=vals.filter(v=>v!=null),tg=k.op==='none'?[]:[+k.target].concat(k.op==='range'?[+k.target2]:[]);
   let lo=Math.min(...nums,...tg),hi=Math.max(...nums,...tg);if(!isFinite(lo)){lo=0;hi=1}const pad=(hi-lo)*.15||1;lo-=pad;hi+=pad;
   const X=i=>P+i*(W-P*1.5)/11,Y=v=>H-P-(v-lo)/(hi-lo)*(H-P*1.6);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  const mn=r.mnote||{},note=i=>String(mn[i]||'').trim();
+  let lastM=-1;vals.forEach((v,i)=>{if(v!=null||note(i))lastM=i});
+  let cur=selM!=null?selM:(vals[D.m]!=null||note(D.m)?D.m:Math.max(0,lastM));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" class="kd-chart">`;
   for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4;s+=`<line x1="${P}" x2="${W-P/2}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${+v.toFixed(2)}</text>`}
   tg.forEach(t=>s+=`<line x1="${P}" x2="${W-P/2}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="${W-P/2}" y="${Y(t)-5}" font-size="11" text-anchor="end" fill="var(--bad)">เป้า ${t}</text>`);
   s+=`<polyline fill="none" stroke="var(--navy)" stroke-width="2" points="${vals.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
   vals.forEach((v,i)=>{s+=`<text x="${X(i)}" y="${H-P+20}" font-size="12" text-anchor="middle" fill="var(--ink)">${MONTHS[i]}</text>`;
-    if(v!=null){const ok=pass(k,v);s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="11" text-anchor="middle" fill="var(--ink)">${+v.toFixed(2)}</text>`}});
-  const mn=(r&&r.mnote)||{},mnl=MONTHS.map((mo,i)=>[i,mo,String(mn[i]||'').trim()]).filter(x=>x[2]);
-  mnl.forEach(([i])=>{const v=vals[i];s+=`<circle cx="${X(i)}" cy="${v==null?H-P:Y(v)}" r="9" fill="none" stroke="#f59e0b" stroke-width="2.5"><title>${MONTHS[i]}: มีคำชี้แจง</title></circle>`});
+    if(note(i))s+=`<circle cx="${X(i)}" cy="${v==null?H-P:Y(v)}" r="9" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
+    if(v!=null){const ok=pass(k,v);s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="11" text-anchor="middle" fill="var(--ink)">${+v.toFixed(2)}</text>`}
+    s+=`<rect data-pm="${i}" x="${X(i)-22}" y="${P/2}" width="44" height="${H-P/2}" fill="transparent" style="cursor:pointer"><title>${MONTHS[i]}: คลิกเพื่อดูคำชี้แจงเดือนนี้</title></rect>`});
   s+='</svg>';const st=status(k,y,11);
-  const mnh=mnl.length?`<h2 style="margin-top:12px">คำชี้แจง / ผลวิเคราะห์รายเดือน <span class="mut" style="font-size:13px;font-weight:400">(วงกลมสีส้มบนกราฟ = เดือนที่มีคำชี้แจง)</span></h2><div class="mn-list">${mnl.map(([i,mo,t])=>{const v=vals[i],p=pass(k,v);return `<div class="mn-item ${p===false?'bad':p===true?'ok':''}"><div class="mn-m"><b>${mo}</b><span>${v==null?'ยังไม่มีผล':esc(fmt(v,k.unit))}${p===true?' · ผ่าน':p===false?' · ไม่ผ่าน':''}</span></div><div class="mn-t">${esc(t)}</div></div>`}).join('')}</div>`:'<div class="mut" style="margin-top:8px">ยังไม่มีคำชี้แจงรายเดือน</div>';
+  const res=i=>{const v=vals[i],p=pass(k,v);return{v,p,txt:v==null?'ยังไม่มีผล':fmt(v,k.unit),lbl:p===true?'ผ่านเป้า':p===false?'ไม่ผ่านเป้า':v==null?'':'ไม่มีเป้าเทียบ'}};
+  const item=i=>{const o=res(i),t=note(i);return `<div class="mn-item ${o.p===false?'bad':o.p===true?'ok':''}" data-gm="${i}" title="คลิกเพื่อดูรายเดือน"><div class="mn-m"><b>${MONTHS[i]}</b><span>${esc(o.txt)}${o.lbl?' · '+o.lbl:''}</span></div><div class="mn-t">${t?esc(t):'<span class="kd-miss">ยังไม่ได้ระบุสาเหตุ / ผลวิเคราะห์</span>'}</div></div>`};
+  function overview(){const has=MONTHS.map((_,i)=>i).filter(i=>vals[i]!=null||note(i));
+    const fail=has.filter(i=>res(i).p===false),ok=has.filter(i=>res(i).p!==false&&note(i));
+    const nP=has.filter(i=>res(i).p===true).length,nF=fail.length,nM=has.filter(i=>vals[i]!=null).length;
+    return `<div class="kd-sum"><div><b>${nM}</b><span>เดือนที่มีผล</span></div><div class="ok"><b>${nP}</b><span>ผ่านเป้า</span></div><div class="bad"><b>${nF}</b><span>ไม่ผ่านเป้า</span></div><div><b>${has.filter(i=>note(i)).length}</b><span>เดือนที่มีคำชี้แจง</span></div></div>
+    <h3 class="kd-h">สรุปวิเคราะห์ภาพรวมทั้งปี / Action Plan</h3>${r.note?`<div class="kd-note">${esc(r.note)}</div>`:'<div class="mut">ยังไม่มีสรุปภาพรวม (กรอกได้ที่หน้า "บันทึกผล KPI")</div>'}
+    ${fail.length?`<h3 class="kd-h" style="color:var(--bad)">เดือนที่ไม่ผ่านเป้า: สาเหตุ / ผลวิเคราะห์</h3><div class="mn-list">${fail.map(item).join('')}</div>`:''}
+    ${ok.length?`<h3 class="kd-h" style="color:var(--ok)">เดือนอื่นที่มีคำชี้แจง</h3><div class="mn-list">${ok.map(item).join('')}</div>`:''}
+    ${!fail.length&&!ok.length?'<div class="mut" style="margin-top:8px">ยังไม่มีคำชี้แจงรายเดือน</div>':''}`}
+  function monthly(){const o=res(cur),t=note(cur);
+    return `<div class="kd-mbar">${MONTHS.map((m,i)=>{const p=res(i).p;return `<button data-sm="${i}" class="${i===cur?'on ':''}${p===true?'ok':p===false?'bad':''}${note(i)?' dot':''}">${m}</button>`}).join('')}</div>
+    <div class="kd-month ${o.p===false?'bad':o.p===true?'ok':''}"><div class="kd-mh"><b>${MONTHS[cur]} ${y}</b><span>ผล <b>${esc(o.txt)}</b> · เป้าหมาย ${tgt(k)}${o.lbl?' · '+o.lbl:''}</span></div>
+    <div class="kd-mt">${t?esc(t):'<span class="kd-miss">ยังไม่มีคำชี้แจงเดือนนี้</span>'}</div></div>`}
   openModal(`<h2>${esc(k.name)} (${y})</h2><div class="desc">หน่วย ${esc(k.unit)} · เป้าหมาย ${tgt(k)} · ${AGG[k.agg]||''} = <b>${esc(fmt(st.v,st.pr?'%':k.unit))}</b> ${pill(st.st)}${k.owner?' · ผู้รับผิดชอบ '+esc(k.owner):''}</div>${s}
-  <div id="m-by" class="mut"></div>${mnh}${r&&r.note?`<h2 style="margin-top:12px">หมายเหตุรวม / Action Plan</h2><div style="white-space:pre-wrap">${esc(r.note)}</div>`:''}
-  <div class="right"><button class="btn" id="m-close">ปิด</button></div>`);$('m-close').onclick=closeModal;
-  if(r&&r.by&&user){try{const ps=await user.profiles([r.by]);$('m-by').textContent='แก้ไขล่าสุดโดย '+((ps[r.by]&&ps[r.by].name)||'ผู้ใช้')+(r.at?' · '+new Date(r.at).toLocaleString('th-TH'):'')}catch(e){}}}
+  <div class="mut" style="font-size:12.5px">วงกลมสีส้ม = เดือนที่มีคำชี้แจง · คลิกที่เดือนบนกราฟเพื่อดูรายละเอียดเดือนนั้น</div><div id="m-by" class="mut"></div>
+  <div class="kd-tabs"><button data-tab="ov">ภาพรวมทั้งปี</button><button data-tab="mo">รายเดือน</button></div><div id="kd-body"></div>
+  <div class="right"><button class="btn" id="m-close">ปิด</button></div>`);
+  const box=$('mbox');let cTab=tab||'ov';
+  const draw=()=>{box.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===cTab));$('kd-body').innerHTML=cTab==='ov'?overview():monthly()};
+  box.onclick=e=>{const t=e.target.closest('[data-tab],[data-sm],[data-pm],[data-gm]');if(!t)return;
+    if(t.dataset.tab)cTab=t.dataset.tab;else{cur=+(t.dataset.sm??t.dataset.pm??t.dataset.gm);cTab='mo'}draw()};
+  draw();$('m-close').onclick=e=>{e.stopPropagation();box.onclick=null;closeModal()};
+  if(r.by&&user){try{const ps=await user.profiles([r.by]);$('m-by').textContent='แก้ไขล่าสุดโดย '+((ps[r.by]&&ps[r.by].name)||'ผู้ใช้')+(r.at?' · '+new Date(r.at).toLocaleString('th-TH'):'')}catch(e){}}}
 
 /* ---------- entry ---------- */
 function owners(){return [...new Set(KPIS.map(k=>k.owner).filter(Boolean))].sort()}
@@ -414,9 +447,9 @@ function piiCheck(t){return /(^|[^A-Za-z])(HN|AN)\s*[:#.\-]?\s*\d/i.test(t)||/(^
 function mnCount(r){return Object.values((r&&r.mnote)||{}).filter(t=>String(t||'').trim()).length}
 function noteLbl(r){const n=mnCount(r);return n?`ดู/แก้ (${n} เดือน)`:r.note?'ดู/แก้':'+ เพิ่ม'}
 function editNote(id){const k=KPIS.find(x=>x.id===id),r=val(id,E.y)||{},mn=r.mnote||{},m=months(id,E.y),ro=canWrite?'':'disabled';
-  openModal(`<h2>คำชี้แจง / ผลวิเคราะห์รายเดือน</h2><div class="desc">${esc(k.name)} · ปี ${E.y} · เป้าหมาย ${tgt(k)} · กรอกได้ทั้งเดือนที่ผ่านและไม่ผ่านเป้า</div><div class="note">ห้ามใส่ HN, AN, ชื่อผู้ป่วย หรือเลขบัตรประชาชน ให้ระบุเป็นชื่อแผนก/ประเด็นแทน</div>
-  ${MONTHS.map((mo,i)=>{const v=m[i],p=pass(k,v);return `<div class="mn-row"><div class="mn-h"><b>${mo}</b><span class="${p===true?'ok':p===false?'bad':'mut'}">${v==null?'ยังไม่มีผล':esc(fmt(v,k.unit))+(p===true?' ผ่าน':p===false?' ไม่ผ่าน':'')}</span></div><textarea data-mn="${i}" rows="2" placeholder="ปัญหาที่พบ / ผลวิเคราะห์ / สิ่งที่ต้องการชี้แจง" ${ro}>${esc(mn[i]||'')}</textarea></div>`}).join('')}
-  <h2 style="margin-top:12px">หมายเหตุรวม / Action Plan ทั้งปี</h2><textarea id="m-note" rows="4" style="width:100%" ${ro}>${esc(r.note)}</textarea>
+  openModal(`<h2>คำชี้แจง / ผลวิเคราะห์รายเดือน</h2><div class="desc">${esc(k.name)} · ปี ${E.y} · เป้าหมาย ${tgt(k)} · กรอกได้ทั้งเดือนที่ผ่านและไม่ผ่านเป้า · แนะนำให้เขียนเป็น "สาเหตุ" และ "การแก้ไข" เพื่อตอบผู้บริหารได้ทันที</div><div class="note">ห้ามใส่ HN, AN, ชื่อผู้ป่วย หรือเลขบัตรประชาชน ให้ระบุเป็นชื่อแผนก/ประเด็นแทน</div>
+  ${MONTHS.map((mo,i)=>{const v=m[i],p=pass(k,v);return `<div class="mn-row"><div class="mn-h"><b>${mo}</b><span class="${p===true?'ok':p===false?'bad':'mut'}">${v==null?'ยังไม่มีผล':esc(fmt(v,k.unit))+(p===true?' ผ่าน':p===false?' ไม่ผ่าน':'')}</span></div><textarea data-mn="${i}" rows="2" placeholder="สาเหตุ: ...&#10;การแก้ไข / Action: ..." ${ro}>${esc(mn[i]||'')}</textarea></div>`}).join('')}
+  <h2 style="margin-top:12px">สรุปวิเคราะห์ภาพรวมทั้งปี / Action Plan</h2><textarea id="m-note" rows="4" style="width:100%" ${ro}>${esc(r.note)}</textarea>
   <div class="right"><button class="btn ghost" id="m-c">ปิด</button>${canWrite?'<button class="btn" id="m-s">บันทึก</button>':''}</div>`);
   $('m-c').onclick=closeModal;if(canWrite)$('m-s').onclick=async()=>{const t=$('m-note').value,o={};
     document.querySelectorAll('#mbox [data-mn]').forEach(x=>{const v=x.value.trim();if(v)o[x.dataset.mn]=v});
@@ -565,7 +598,7 @@ function renderExec(){const y=D.y;yearOpts($('x-year'),y);if(!D.picked)D.m=lastM
      return `<div class="bd-ai" data-kpi="${esc(o.k.id)}" title="คลิกเพื่อดูแนวโน้ม"><div class="n">${i+1}</div><div><b>${esc(o.k.name)}</b> <span>ผลลัพธ์ ${esc(mainSub(o.k,o.r,y,u).join(' '))} (เป้าหมาย ${tgt(o.k)}) ทำได้ ${o.a.toFixed(0)}% ของเป้า</span>${first?`<em>${esc(first.slice(0,90))}</em>`:''}</div></div>`}).join(''):'<div class="na">ไม่มี KPI ต่ำกว่าเป้า</div>')+'</div>';
   CATS.forEach((c,i)=>h+=bdCard(c,i,y,u,std?'a'+(i+1):'auto'));
   h+=`</div><div class="bd-ft"><div><b>OUR COMMITMENT</b>${esc(cfg('commit'))}</div><div><b>DATA-DRIVEN DECISION</b>${esc(cfg('data'))}</div></div>`;
-  $('x-board').innerHTML=h;fitBoard()}
+  $('x-board').innerHTML=h;$('x-board').querySelectorAll('.bd-c').forEach(c=>c.insertAdjacentHTML('afterbegin','<button class="bd-zoom" title="ขยายหัวข้อนี้">🔍</button>'));fitBoard();if(LENS)lensClone()}
 function fitBoard(){const w=$('x-wrap'),b=$('x-board');if(!b)return;const fs=document.fullscreenElement===w;
   const s=fs?Math.min(innerWidth/1600,innerHeight/900):w.clientWidth/1600;b.style.transform=`scale(${s})`;
   if(fs){b.style.left=((innerWidth-1600*s)/2)+'px';b.style.top=((innerHeight-900*s)/2)+'px';b.style.position='absolute';b.style.transformOrigin='0 0'}
@@ -574,12 +607,28 @@ const xro=new ResizeObserver(()=>{if(page==='exec')fitBoard()});xro.observe($('x
 document.addEventListener('fullscreenchange',fitBoard);
 $('x-year').onchange=e=>setYear(+e.target.value);$('x-month').onchange=e=>{D.m=+e.target.value;D.picked=true;renderExec()};
 $('x-full').onclick=()=>{const w=$('x-wrap');(document.fullscreenElement?document.exitFullscreen():w.requestFullscreen()).catch(()=>toast('เบราว์เซอร์ไม่อนุญาตโหมดเต็มจอ ลองกด F11'))};
-$('x-board').addEventListener('click',e=>{const r=e.target.closest('[data-kpi]');if(r){kpiDetail(r.dataset.kpi);return}
+$('x-board').addEventListener('click',e=>{const z=e.target.closest('.bd-zoom');if(z){focusCard(z.closest('.bd-c'));return}const r=e.target.closest('[data-kpi]');if(r){kpiDetail(r.dataset.kpi);return}
   if(e.target.closest('#x-gauge'))scoreDetail()});
 $('x-board').addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]'),tip=$('x-tip');if(!t){tip.style.display='none';return}
   const wr=$('x-wrap').getBoundingClientRect();tip.textContent=t.dataset.tip;tip.style.display='block';
   tip.style.left=Math.min(e.clientX-wr.left+12,wr.width-200)+'px';tip.style.top=(e.clientY-wr.top+14)+'px'});
 $('x-board').addEventListener('mouseleave',()=>$('x-tip').style.display='none');
+function focusCard(card){const f=$('x-focus'),wr=$('x-wrap');f.querySelectorAll('.bd-fz').forEach(x=>x.remove());
+  const cw=card.offsetWidth,ch=card.offsetHeight,cl=card.cloneNode(true);cl.removeAttribute('style');cl.style.width=cw+'px';cl.style.height=ch+'px';cl.querySelectorAll('[id]').forEach(x=>{x.dataset.fid=x.id;x.removeAttribute('id')});
+  const z=document.createElement('div');z.className='bd bd-fz';z.appendChild(cl);f.appendChild(z);f.classList.add('on');
+  const W=wr.clientWidth,H=wr.clientHeight,sc=Math.min(W*.94/cw,(H-60)*.94/ch);z.style.transform=`scale(${sc})`;z.style.left=((W-cw*sc)/2)+'px';z.style.top=(30+(H-30-ch*sc)/2)+'px';$('x-tip').style.display='none'}
+function closeFocus(){$('x-focus').classList.remove('on');$('x-focus').querySelectorAll('.bd-fz').forEach(x=>x.remove())}
+$('x-focus').addEventListener('click',e=>{if(e.target.id==='x-fclose'||e.target.id==='x-focus'){closeFocus();return}
+  const r=e.target.closest('[data-kpi]');if(r){kpiDetail(r.dataset.kpi);return}if(e.target.closest('[data-fid="x-gauge"]'))scoreDetail()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('x-focus').classList.contains('on')&&!$('modal').classList.contains('on'))closeFocus()});
+var LENS=false;const LZ=2.2;
+function lensClone(){const l=$('x-lens');l.innerHTML='';const c=$('x-board').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.querySelectorAll('.bd-zoom').forEach(x=>x.remove());c.style.cssText='';l.appendChild(c)}
+$('x-lensbtn').onclick=()=>{LENS=!LENS;$('x-lensbtn').classList.toggle('on',LENS);if(LENS){lensClone();toast('เลื่อนเมาส์บนสไลด์เพื่อส่องขยาย กดปุ่มแว่นขยายอีกครั้งเพื่อปิด')}else $('x-lens').style.display='none'};
+$('x-wrap').addEventListener('mousemove',e=>{if(!LENS||$('x-focus').classList.contains('on'))return;const l=$('x-lens'),br=$('x-board').getBoundingClientRect(),wr=$('x-wrap').getBoundingClientRect(),s=br.width/1600;
+  const bx=(e.clientX-br.left)/s,by=(e.clientY-br.top)/s;if(bx<0||by<0||bx>1600||by>900){l.style.display='none';return}
+  const L=l.offsetWidth||300,z=s*LZ;l.style.display='block';l.style.left=(e.clientX-wr.left-L/2)+'px';l.style.top=(e.clientY-wr.top-L/2)+'px';
+  const b=l.firstChild;if(b)b.style.transform=`translate(${L/2-bx*z}px,${L/2-by*z}px) scale(${z})`});
+$('x-wrap').addEventListener('mouseleave',()=>$('x-lens').style.display='none');
 function scoreDetail(){const y=D.y,u=D.m,ov=overall(y,u);
   openModal(`<h2>ที่มาของคะแนนภาพรวม ${ov.score.toFixed(2)}%</h2><div class="desc">เฉลี่ยจาก ${ov.items.length} ตัวชี้วัด (ม.ค.-${MONTHS[u]} ${y}) · KPI หน่วย % ใช้ค่าจริง (สูงสุด 100) · KPI อื่น ผ่าน = 100 ไม่ผ่าน = 0 · กำหนด KPI ที่นับรวมได้ที่ "ทะเบียน KPI"</div>
    <div class="scroll"><table><tr><th>KPI</th><th>ผลลัพธ์</th><th class="num">คะแนนที่ใช้</th></tr>${ov.items.slice().sort((a,b)=>a.s-b.s).map(o=>`<tr><td>${esc(o.k.name)}</td><td>${esc(fmt(o.r.v,o.r.pr?'%':o.k.unit))} ${pill(o.r.st)}</td><td class="num">${o.s.toFixed(2)}</td></tr>`).join('')}</table></div>
