@@ -128,7 +128,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
 .bd-c{background:#fff;border:1px solid #d7dcea;border-radius:8px;padding:8px 10px;overflow:hidden;display:flex;flex-direction:column}
 .bd-ch{display:flex;gap:8px;align-items:center;margin-bottom:5px}
 .bd-ch svg{flex:none}
-.bd-ch h4{margin:0;font-size:14.5px;font-weight:800;color:#16266B;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd-ch>div{min-width:0;padding-right:22px}.bd-ch small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd-c.cmp>table tr.k td{height:auto;padding-top:1px;padding-bottom:1px;line-height:1.1;font-size:11.5px}.bd-c.cmp .r{white-space:nowrap}.bd-c.cmp .r small{display:inline;margin-left:4px;font-size:9px}.bd-c.cmp th{padding:2px 6px}.bd-exp .bd-warn{animation:none!important;box-shadow:none!important}
+.bd-ch h4{margin:0;font-size:14.5px;font-weight:800;color:#16266B;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd-ch>div{min-width:0;padding-right:22px}.bd-ch small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd.fit2 .bd-c>table tr.k td{padding-top:0;padding-bottom:0;font-size:10.5px;line-height:1.05}.bd.fit2 .bd-c th{padding:1px 6px;font-size:10px}.bd.fit2 .bd-ch{margin-bottom:2px}.bd.fit2 .bd-ch small{display:none}.bd.fit2 .bd-mini svg{max-height:40px}.bd-c.cmp>table tr.k td{height:auto;padding-top:1px;padding-bottom:1px;line-height:1.1;font-size:11.5px}.bd-c.cmp .r{white-space:nowrap}.bd-c.cmp .r small{display:inline;margin-left:4px;font-size:9px}.bd-c.cmp th{padding:2px 6px}.bd-exp .bd-warn{animation:none!important;box-shadow:none!important}
 .bd-ch small{display:block;font-size:10.5px;color:#6b7280;font-weight:400}
 .bd table{border-collapse:collapse;width:100%}
 .bd th{background:#e3e8f6;color:#16266B;font-size:11px;font-weight:700;padding:4px 6px;text-align:left;border:0}
@@ -756,6 +756,11 @@ function bdFin(l,y,u){const k0=l[0],k1=null,W=330,H=172,P=26;
   rest.forEach(k=>{const mm=months(k.id,y).slice(0,u+1),st=status(k,y,u);tb+=`<tr class="k" data-kpi="${esc(k.id)}"><td>${warnHtml(k,y,u)}${esc(k.name)}</td><td>${tgt(k)}</td>`+
     mm.map(v=>{const p=pass(k,v);return `<td class="${p===false?'bad':p?'ok':''}">${v==null?'-':+v.toFixed(2)}</td>`}).join('')+`<td class="${{ok:'ok',bad:'bad',info:'inf',na:'na'}[st.st]}" style="font-weight:800">${esc(fmt(st.v,st.pr?'%':''))}</td></tr>`});
   return `<div class="bd-fin">${s}${tb}</table></div></div>`}
+function fitCards(){const b=$('x-board');if(!b||!b.clientHeight)return;b.classList.remove('fit2');
+  const cs=[...b.querySelectorAll('.bd-body>.bd-c')],bd=b.querySelector('.bd-body'),ov=()=>cs.filter(c=>c.scrollHeight>c.clientHeight+1).length||(bd&&bd.scrollHeight>bd.clientHeight+1);
+  if(!ov())return;cs.filter(c=>c.scrollHeight>c.clientHeight+1).forEach(c=>c.classList.add('cmp'));if(!ov())return;
+  cs.forEach(c=>c.classList.add('cmp'));if(!ov())return;b.classList.add('fit2')}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{if($('x-board').innerHTML)fitCards()}catch(e){}});
 function renderExec(){const y=D.y;yearOpts($('x-year'),y);if(!D.picked)D.m=lastMonth(y);const u=D.m;
   $('x-month').innerHTML=MONTHS.map((m,i)=>`<option value="${i}" ${i==u?'selected':''}>${m} ${y}</option>`).join('');
   $('x-cfg').classList.toggle('hide',!isOwner);
@@ -777,7 +782,7 @@ function renderExec(){const y=D.y;yearOpts($('x-year'),y);if(!D.picked)D.m=lastM
      return `<div class="bd-ai" data-kpi="${esc(o.k.id)}" title="คลิกเพื่อดูแนวโน้ม"><div class="n">${i+1}</div><div><b>${esc(o.k.name)}</b> <span>ผลลัพธ์ ${esc(mainSub(o.k,o.r,y,u).join(' '))} (เป้าหมาย ${tgt(o.k)}) ทำได้ ${o.a.toFixed(0)}% ของเป้า</span> ${actChip(o.k.id,y)}${first?`<em>${esc(first.slice(0,70))}</em>`:''}</div></div>`}).join(''):'<div class="na">ไม่มี KPI ต่ำกว่าเป้า</div>')+autoSummary(y,u,ov)+'</div>';
   CATS.forEach((c,i)=>h+=bdCard(c,i,y,u,std?'a'+(i+1):'auto'));
   h+=`</div><div class="bd-ft"><div><b>OUR COMMITMENT</b>${esc(cfg('commit'))}</div><div><b>DATA-DRIVEN DECISION</b>${esc(cfg('data'))}</div></div>`;
-  $('x-board').innerHTML=h;$('x-board').querySelectorAll('.bd-c').forEach(c=>c.insertAdjacentHTML('afterbegin','<button class="bd-zoom" title="ขยายหัวข้อนี้">🔍</button>'));fitBoard();if(LENS)lensClone()}
+  $('x-board').innerHTML=h;$('x-board').querySelectorAll('.bd-c').forEach(c=>c.insertAdjacentHTML('afterbegin','<button class="bd-zoom" title="ขยายหัวข้อนี้">🔍</button>'));fitCards();fitBoard();if(LENS)lensClone()}
 function fitBoard(){const w=$('x-wrap'),b=$('x-board');if(!b)return;const fs=document.fullscreenElement===w;
   const s=fs?Math.min(innerWidth/1600,innerHeight/900):w.clientWidth/1600;b.style.transform=`scale(${s})`;
   if(fs){b.style.left=((innerWidth-1600*s)/2)+'px';b.style.top=((innerHeight-900*s)/2)+'px';b.style.position='absolute';b.style.transformOrigin='0 0'}
