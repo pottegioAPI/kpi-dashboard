@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI Tracker โรงพยาบาล</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta name="x-claude-search" content="ระบบบันทึกและแสดงผลตัวชี้วัด KPI ของโรงพยาบาลแบบออนไลน์ แต่ละแผนกกรอกผลรายเดือนในตาราง ระบบเทียบเป้าหมาย คำนวณค่าสะสมและคะแนนภาพรวมอัตโนมัติ พร้อมหน้านำเสนอผู้บริหารแบบสไลด์ 16:9 หน้าเดียว 10 หมวด มาตรวัดคะแนนภาพรวม กราฟแนวโน้ม และ Top Management Attention. A KPI tracker and scorecard with monthly data entry grid and executive dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0f5,#11131a);--panel:light-dark(#fff,#1a1d27);--ink:light-dark(#151a2d,#e8eaf2);--mut:light-dark(#5f6677,#9aa1b3);
+--line:light-dark(#dde1ea,#2c3142);--navy:light-dark(#16266B,#8fa3ff);--head:#16266B;--soft:light-dark(#e8ecf8,#232a44);
+--ok:light-dark(#15803d,#4ade80);--okbg:light-dark(#dcfce7,#14301f);--bad:light-dark(#c8371e,#ff7a63);--badbg:light-dark(#fde4de,#3a1a14);--na:light-dark(#9ca3af,#6b7280)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Sarabun","Leelawadee UI",Tahoma,sans-serif;overflow-x:clip}
+header{background:var(--head);color:#fff;padding:14px 20px 0}
+.top{max-width:1320px;margin:auto;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+h1{font-size:clamp(22px,3vw,32px);line-height:1.05;margin:0 0 4px;font-weight:800}
+.sub{opacity:.75;font-size:13px;margin-bottom:12px}
+nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#fff;opacity:.75;padding:12px 16px;cursor:pointer;font:inherit;font-weight:600;border-radius:8px 8px 0 0;min-height:44px}
+nav button.on{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:18px 20px 40px;max-width:1320px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+select,input,textarea,button{font:inherit;color:inherit}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel);font-size:16px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.btn{background:var(--navy);color:light-dark(#fff,#11131a);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600;min-height:40px}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+.btn.red{background:var(--bad);color:#fff}
+.btn.sm{padding:4px 10px;min-height:32px;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:14px}
+.g-top{grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,1fr)}
+.g-cats{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+h2{font-size:17px;margin:0 0 2px;color:var(--navy)}
+.desc,.mut{color:var(--mut);font-size:13px}
+.desc{margin-bottom:10px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
+.num{text-align:right}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-bad{background:var(--badbg);color:var(--bad)}
+.p-na{background:var(--soft);color:var(--na)}.p-info{background:var(--soft);color:var(--navy)}
+.v-ok{color:var(--ok);font-weight:700}.v-bad{color:var(--bad);font-weight:700}.v-info{color:var(--navy);font-weight:700}
+.kpi-row{cursor:pointer}.kpi-row:hover{background:var(--soft)}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.stat div{text-align:center;padding:6px 2px;border-radius:8px;background:var(--soft);font-size:13px}
+.stat b{display:block;font-size:22px}
+.att{padding-left:20px;margin:0}.att li{margin-bottom:10px}.att b{color:var(--bad)}
+.scroll{overflow-x:auto}
+.entry th,.entry td{padding:5px;font-size:14px}
+.entry td input{width:72px;text-align:right;padding:5px 6px;font-size:15px}
+.entry td input.ok{background:var(--okbg);border-color:var(--ok)}
+.entry td input.bad{background:var(--badbg);border-color:var(--bad)}
+.entry input:disabled{opacity:.7}
+.entry .name{min-width:230px}
+.entry td:nth-child(2){white-space:nowrap}
+.tabs-cat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs-cat button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.tabs-cat button.on{background:var(--navy);color:light-dark(#fff,#11131a);border-color:var(--navy)}
+.note{background:var(--badbg);color:var(--bad);border-radius:8px;padding:9px 12px;font-size:14px;margin:10px 0}
+.info{background:var(--soft);border-radius:8px;padding:9px 12px;font-size:14px;margin-bottom:12px}
+.modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.modal.on{display:flex}
+.box{background:var(--panel);border-radius:14px;max-width:840px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.form{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 12px;align-items:center}
+.right{text-align:right;margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--head);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20}
+.hide{display:none!important}
+.state{padding:30px;text-align:center;color:var(--mut)}
+@media(max-width:1000px){.g-top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== executive board (fixed 1600x900 slide, scaled) ===== */
+#x-wrap{position:relative;width:100%;overflow:hidden;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.12);background:#eef1f7}
+#x-wrap:fullscreen{background:#0b1230;display:flex;align-items:center;justify-content:center;border-radius:0}
+.bd{width:1600px;height:900px;transform-origin:0 0;position:absolute;left:0;top:0;background:#eef1f7;color:#1f2433;font:13px/1.35 "Sarabun",Tahoma,sans-serif;display:flex;flex-direction:column;color-scheme:light}
+#x-wrap:fullscreen .bd{position:relative;transform-origin:center}
+.bd *{min-width:0}
+.bd-hd{background:#16266B;color:#fff;display:grid;grid-template-columns:600px 1fr 260px 170px;gap:12px;padding:10px 16px;align-items:stretch;height:122px}
+.bd-t{display:flex;gap:12px;align-items:flex-start}
+.bd-logo{width:46px;height:46px;border:3px solid #fff;border-radius:8px;display:grid;place-items:center;flex:none}
+.bd-t h2{margin:0;font-size:25px;white-space:nowrap;line-height:1.05;font-weight:800;color:#fff;letter-spacing:.2px}
+.bd-t h2 span{color:#f5c518;display:block}
+.bd-badge{display:inline-block;background:#f5c518;color:#16266B;font-weight:800;font-size:12px;padding:4px 16px;border-radius:5px;margin-top:8px}
+.bd-date{display:inline-block;margin-left:10px;font-weight:700;font-size:15px}
+.bd-box{background:#fff;color:#16266B;border-radius:6px;padding:7px 10px;text-align:center}
+.bd-box h3{margin:0 0 4px;font-size:14px;font-weight:800;color:#16266B}
+.bd-focus{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bd-focus b{display:block;font-size:12.5px}.bd-focus small{font-size:11px;color:#374151;display:block;line-height:1.2}
+.bd-focus div:nth-child(1) b{color:#2563eb}.bd-focus div:nth-child(2) b{color:#16a34a}.bd-focus div:nth-child(3) b{color:#d97706}
+.bd-audit{text-align:left;font-size:11.5px;font-weight:600}.bd-audit div{display:flex;gap:6px;margin:4px 0;align-items:flex-start}
+.bd-hosp{display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:800;font-size:13px}
+.bd-hosp small{font-size:8.5px;color:#6b7280;font-weight:600;margin-top:3px;letter-spacing:.3px}
+.bd-body{flex:1;display:grid;gap:9px;padding:9px 14px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto auto 1fr;
+ grid-template-areas:"s a1 a4 a7" "s a1 a10 a7" "t a2 a5 a8" "a3 a6 a9 a9";overflow:hidden}
+.bd-body.free{grid-template-areas:none;grid-auto-flow:dense}
+.bd-c{background:#fff;border:1px solid #d7dcea;border-radius:8px;padding:8px 10px;overflow:hidden;display:flex;flex-direction:column}
+.bd-ch{display:flex;gap:8px;align-items:center;margin-bottom:5px}
+.bd-ch svg{flex:none}
+.bd-ch h4{margin:0;font-size:14.5px;font-weight:800;color:#16266B;line-height:1.1}
+.bd-ch small{display:block;font-size:10.5px;color:#6b7280;font-weight:400}
+.bd table{border-collapse:collapse;width:100%}
+.bd th{background:#e3e8f6;color:#16266B;font-size:11px;font-weight:700;padding:4px 6px;text-align:left;border:0}
+.bd td{padding:3px 6px;border-bottom:1px solid #e6e9f2;font-size:12px;vertical-align:middle;background:transparent}
+.bd th.c,.bd td.c{text-align:center}
+.bd tr.k{cursor:pointer}.bd tr.k:hover td{background:#f1f5ff}
+.bd .r{text-align:center;font-weight:800;font-size:14px;line-height:1.1}
+.bd .r small{display:block;font-size:9.5px;font-weight:600;color:#6b7280}
+.bd .ok{color:#16a34a}.bd .bad{color:#dc2626}.bd .inf{color:#16266B}.bd .na{color:#9ca3af}
+.bd-score{grid-area:s;text-align:center}
+.bd-score h4{text-align:left}
+.bd-gw{display:flex;align-items:center;gap:6px;cursor:pointer}
+.bd-leg{font-size:10.5px;text-align:left;line-height:1.7;flex:none}
+.bd-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.bd-lvl{font-size:19px;font-weight:800;margin-top:2px}
+.bd-att{grid-area:t;background:#fff7e3;border-color:#f3d48b}
+.bd-att h4{color:#16266B}
+.bd-ai{display:flex;gap:8px;margin:5px 0;align-items:flex-start;cursor:pointer;border-radius:6px;padding:2px}
+.bd-ai:hover{background:#ffefc4}
+.bd-ai .n{flex:none;width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px}
+.bd-ai b{font-size:12.5px}.bd-ai span{color:#dc2626;font-size:11px}.bd-ai em{display:block;color:#6b7280;font-size:10.5px;font-style:normal}
+.bd-fin{display:grid;grid-template-columns:265px minmax(0,1fr);gap:10px;flex:1}
+.bd-fin td,.bd-fin th{font-size:9.5px;padding:3px 1.5px;text-align:center;white-space:nowrap}
+.bd-fin td:first-child{white-space:normal;min-width:100px;font-size:10px}
+.bd-fin td:first-child,.bd-fin th:first-child{text-align:left}
+.bd-ft{background:#16266B;color:#fff;display:flex;justify-content:space-between;gap:20px;padding:8px 18px;font-size:12px;height:38px;align-items:center}
+.bd-ft b{color:#f5c518;margin-right:6px}
+#x-tip{position:absolute;pointer-events:none;background:#111827;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;display:none;z-index:5;max-width:280px;white-space:pre-line}
+.lg{position:fixed;inset:0;background:var(--head);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.lg-box{background:var(--panel);border-radius:14px;padding:28px;width:min(380px,100%);display:flex;flex-direction:column;gap:6px}
+.lg-box input{width:100%}
+</style>
+</head>
+<body>
+<div id="login" class="lg"><form id="lg-form" class="lg-box">
+  <h1 style="color:var(--head)">KPI Tracker</h1><div class="mut" style="margin-bottom:14px">ระบบบันทึกและติดตามตัวชี้วัด · ศูนย์ข้อมูลคุณภาพ</div>
+  <label for="lg-user">ชื่อผู้ใช้</label><input type="text" id="lg-user" autocomplete="username" required>
+  <label for="lg-pass">รหัสผ่าน</label><input type="password" id="lg-pass" autocomplete="current-password" required>
+  <button class="btn" type="submit" style="width:100%;margin-top:14px">เข้าสู่ระบบ</button>
+  <div id="lg-msg" class="mut" style="margin-top:10px;min-height:20px;color:var(--bad)"></div>
+  <div class="mut" style="font-size:12px">ลืมรหัสผ่าน/ขอบัญชีใหม่ ติดต่อศูนย์ข้อมูลคุณภาพ</div></form></div>
+<header>
+  <div class="top">
+    <div>
+      <h1>KPI Tracker โรงพยาบาล</h1>
+      <div class="sub">ระบบบันทึกและติดตามตัวชี้วัด · ศูนย์ข้อมูลคุณภาพ · <span id="who"></span> <button id="btn-out" class="hide" style="background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;margin-left:6px">ออกจากระบบ</button></div>
+    </div>
+    <nav>
+      <button data-page="exec" class="on">นำเสนอผู้บริหาร</button>
+      <button data-page="dash">Dashboard</button>
+      <button data-page="entry">บันทึกผล KPI</button>
+      <button data-page="setup">ทะเบียน KPI</button>
+      <button data-page="tools">ส่งออก / นำเข้า</button>
+      <button data-page="users" id="nav-users" class="hide">ผู้ใช้งาน</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div id="state" class="state">กำลังโหลดข้อมูล…</div>
+
+<section id="p-exec" class="hide">
+  <div class="bar">
+    <label>ปี พ.ศ. <select id="x-year"></select></label>
+    <label>ข้อมูล ณ เดือน <select id="x-month"></select></label>
+    <button class="btn" id="x-full">เต็มจอ (นำเสนอ)</button>
+    <button class="btn ghost hide" id="x-cfg">แก้ข้อความหัวสไลด์</button>
+    <span class="mut">คลิก KPI = ดูกราฟแนวโน้ม · คลิกมาตรวัด = ดูที่มาคะแนน · ชี้จุดบนกราฟ = ดูค่า</span>
+  </div>
+  <div id="x-wrap"><div id="x-board" class="bd"></div><div id="x-tip"></div></div>
+</section>
+
+<section id="p-dash" class="hide">
+  <div class="bar">
+    <label>ปี พ.ศ. <select id="d-year"></select></label>
+    <label>ข้อมูลถึงเดือน <select id="d-month"></select></label>
+    <span class="mut">คลิกชื่อ KPI เพื่อดูกราฟรายเดือน</span>
+  </div>
+  <div class="grid g-top">
+    <div class="card">
+      <h2>คะแนนภาพรวม</h2>
+      <div class="desc" id="d-scoredesc"></div>
+      <div id="d-gauge"></div>
+      <div class="stat" id="d-stat"></div>
+    </div>
+    <div class="card">
+      <h2>Top Management Attention</h2>
+      <div class="desc">3 อันดับ KPI ที่ทำได้เทียบเป้าต่ำที่สุด</div>
+      <ol class="att" id="d-att"></ol>
+    </div>
+    <div class="card">
+      <h2>สรุปรายหมวด</h2>
+      <div class="desc">KPI ผ่านเป้า / KPI ที่มีข้อมูลและมีเป้าหมาย</div>
+      <div id="d-catsum"></div>
+    </div>
+  </div>
+  <div class="grid g-cats" id="d-cats" style="margin-top:14px"></div>
+</section>
+
+<section id="p-entry" class="hide">
+  <div class="bar">
+    <label>ปี พ.ศ. <select id="e-year"></select></label>
+    <label>แผนก/ผู้รับผิดชอบ <select id="e-owner"></select></label>
+    <span class="mut">พิมพ์ตัวเลขแล้วกด Tab ระบบบันทึกทันที · เขียว = ผ่านเป้า, แดง = ไม่ผ่าน · หน่วย % กรอกเป็นตัวเลข เช่น 93.75</span>
+  </div>
+  <div id="e-ro" class="info hide">คุณมีสิทธิ์ดูอย่างเดียว หากต้องการกรอกข้อมูล ติดต่อศูนย์ข้อมูลคุณภาพเพื่อขอสิทธิ์ผู้แก้ไข</div>
+  <div class="tabs-cat" id="e-cats"></div>
+  <div class="card scroll"><table class="entry" id="e-table"></table></div>
+  <div class="note">PDPA: ห้ามบันทึกข้อมูลระบุตัวผู้ป่วย (HN, AN, ชื่อ-นามสกุล, เลขบัตรประชาชน) ในช่องหมายเหตุ ระบบจะไม่ยอมบันทึกหากพบรูปแบบ HN/AN/เลขบัตร</div>
+</section>
+
+<section id="p-setup" class="hide">
+  <div class="bar">
+    <button class="btn" data-act="addkpi" id="s-add">+ เพิ่ม KPI</button>
+    <button class="btn ghost" data-act="cats" id="s-cats">แก้ไขหมวด</button>
+    <span class="mut" id="s-msg">ทะเบียน KPI: ชื่อ หน่วย เป้าหมาย วิธีคิดค่าสะสม และแผนกผู้รับผิดชอบ</span>
+  </div>
+  <div class="card scroll"><table id="s-table"></table></div>
+</section>
+
+<section id="p-users" class="hide">
+  <div class="bar"><button class="btn" id="u-add">+ เพิ่มผู้ใช้</button><span class="mut">สร้างบัญชีให้แต่ละแผนก แล้วแจ้งชื่อผู้ใช้/รหัสผ่านให้เจ้าของบัญชี · ผู้ใช้ภายนอกสมัครเองไม่ได้</span></div>
+  <div class="card scroll"><table id="u-list"></table></div>
+  <h2 style="margin:18px 0 8px">ประวัติการแก้ไขข้อมูลล่าสุด (50 รายการ)</h2>
+  <div class="card scroll"><table id="u-audit"></table></div>
+</section>
+
+<section id="p-tools" class="hide">
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+    <div class="card">
+      <h2>ส่งออกเป็น Excel (CSV)</h2>
+      <div class="desc">ตารางผลรายเดือนของปีที่เลือก เปิดด้วย Excel ได้ทันที ใช้สำรองข้อมูลหรือส่งต่อทำสไลด์ผู้บริหาร</div>
+      <div class="bar"><label>ปี พ.ศ. <select id="t-year"></select></label><button class="btn" data-act="csv" id="t-csv">ดาวน์โหลด CSV</button></div>
+      <div class="mut" id="t-csvmsg"></div>
+    </div>
+    <div class="card">
+      <h2>นำเข้าผลจาก Excel (CSV)</h2>
+      <div class="desc">ใช้ไฟล์ที่ส่งออกจากช่องซ้าย (ห้ามแก้คอลัมน์ "รหัส") บันทึกเป็น CSV UTF-8 แล้วเลือกไฟล์ เฉพาะเจ้าของระบบ</div>
+      <input type="file" id="t-file" accept=".csv">
+      <div class="mut" id="t-impmsg" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const AGG={avg:'ค่าเฉลี่ย',sum:'ผลรวม',last:'ค่าล่าสุด',passrate:'% เดือนที่ผ่าน'};
+const OPS={'>=':'≥','>':'>','<=':'≤','<':'<','range':'ช่วง','none':'ไม่มีเป้า (แสดงผล)'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isNum=v=>typeof v==='number'&&isFinite(v);
+const fmt=(v,u)=>!isNum(v)?'–':(u==='%'?(+v.toFixed(2))+'%':v.toLocaleString('th-TH',{maximumFractionDigits:2})+(u?' '+u:''));
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+let db=null,user=null,me=null,isOwner=false,canWrite=true;
+let CATS=[],KPIS=[],VALS={},page='exec';
+const thisYear=new Date().getFullYear()+543;
+let D={y:+LS.get('kpi.y')||2569,m:null},E={y:+LS.get('kpi.y')||2569,cat:null,owner:LS.get('kpi.owner')||''};
+let unsubVals=null,valsYear=null;
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600)}
+function openModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+function ask(msg,okText){return new Promise(r=>{openModal(`<div style="white-space:pre-wrap">${esc(msg)}</div><div class="right"><button class="btn ghost" id="q-no">ยกเลิก</button><button class="btn red" id="q-yes">${esc(okText||'ยืนยัน')}</button></div>`);
+  $('q-no').onclick=()=>{closeModal();r(false)};$('q-yes').onclick=()=>{closeModal();r(true)}})}
+function tell(msg){openModal(`<div style="white-space:pre-wrap">${esc(msg)}</div><div class="right"><button class="btn" id="q-ok">ตกลง</button></div>`);$('q-ok').onclick=closeModal}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+/* ---------- calculation ---------- */
+const val=(id,y)=>VALS[id+'_'+y]||null;
+const months=(id,y)=>{const r=val(id,y);return MONTHS.map((_,i)=>r&&isNum(r['m'+i])?r['m'+i]:null)};
+function pass(k,v){if(!isNum(v)||k.op==='none')return null;const t=+k.target;
+  switch(k.op){case'>=':return v>=t;case'>':return v>t;case'<=':return v<=t;case'<':return v<t;case'range':return v>=t&&v<=+k.target2}return null}
+function ytd(k,y,upto){const r=val(k.id,y);if(r&&isNum(r.ytd))return{v:r.ytd,manual:true};
+  const vs=months(k.id,y).slice(0,upto+1).map((v,i)=>({v,i})).filter(o=>o.v!=null);if(!vs.length)return{v:null};
+  const n=vs.map(o=>o.v);
+  if(k.agg==='sum')return{v:n.reduce((a,b)=>a+b,0)};
+  if(k.agg==='last')return{v:n[n.length-1],month:vs[vs.length-1].i};
+  if(k.agg==='passrate'){const p=n.filter(v=>pass(k,v)).length;return{v:p/n.length*100,pr:true,cnt:p+'/'+n.length}}
+  return{v:n.reduce((a,b)=>a+b,0)/n.length}}
+function status(k,y,upto){const r=ytd(k,y,upto);if(r.v==null)return{...r,st:'na'};if(k.op==='none')return{...r,st:'info'};
+  return{...r,st:(r.pr?r.v>=100:pass(k,r.v))?'ok':'bad'}}
+function achieve(k,r){if(r.pr)return r.v;const t=+k.target,v=r.v;
+  if(k.op==='>='||k.op==='>')return t?v/t*100:100;
+  if(k.op==='<='||k.op==='<')return v<=t?100:(v?Math.max(0,t/v*100):0);
+  return pass(k,v)?100:0}
+function kpiScore(k,r){if(k.inScore===false||r.st==='na')return null;
+  if(r.st==='info')return k.inScore===true&&k.unit==='%'&&isNum(r.v)?Math.min(100,r.v):null;
+  if(k.unit==='%'&&(k.op==='>='||k.op==='>')&&!r.pr)return Math.min(100,r.v);return r.st==='ok'?100:0}
+const pill=st=>({ok:'<span class="pill p-ok">ผ่าน</span>',bad:'<span class="pill p-bad">ไม่ผ่าน</span>',na:'<span class="pill p-na">ไม่มีข้อมูล</span>',info:'<span class="pill p-info">ติดตาม</span>'}[st]);
+const tgt=k=>k.op==='none'?'–':k.op==='range'?`${esc(k.target)}–${esc(k.target2)} ${esc(k.unit)}`:OPS[k.op]+' '+esc(fmt(+k.target,k.unit));
+const vcls=st=>({ok:'v-ok',bad:'v-bad',info:'v-info',na:''}[st]);
+
+/* ---------- navigation ---------- */
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.page)});
+function show(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+  ['exec','dash','entry','setup','tools','users'].forEach(x=>$('p-'+x).classList.toggle('hide',x!==p));render()}
+function render(){if(!ready)return;$('state').classList.add('hide');({users:renderUsers,exec:renderExec,dash:renderDash,entry:renderEntry,setup:renderSetup,tools:renderTools})[page]()}
+function yearOpts(sel,v){const ys=new Set([2569,thisYear,v]);Object.values(VALS).forEach(r=>ys.add(r.year));
+  sel.innerHTML=[...ys].filter(isNum).sort().map(y=>`<option ${y==v?'selected':''}>${y}</option>`).join('')}
+function watchYear(y){if(valsYear===y)return;valsYear=y;if(unsubVals)unsubVals();VALS={};
+  unsubVals=db.collection('vals').where('year','==',y).onSnapshot(s=>{VALS={};s.docs.forEach(d=>VALS[d.id]=d.data());
+    if(page==='entry'&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#e-table'))patchEntry();else render()},
+    e=>tell('โหลดข้อมูลผลลัพธ์ไม่สำเร็จ ('+e.code+')'))}
+function setYear(y){D.y=E.y=y;D.picked=false;LS.set('kpi.y',y);watchYear(y);render()}
+
+/* ---------- dashboard ---------- */
+function lastMonth(y){const c=Array(12).fill(0);let n=0;KPIS.forEach(k=>{const m=months(k.id,y);if(m.some(v=>v!=null))n++;m.forEach((v,i)=>{if(v!=null)c[i]++})});
+  for(let i=11;i>=0;i--)if(c[i]&&c[i]>=n*.15)return i;for(let i=11;i>=0;i--)if(c[i])return i;return 0}
+function renderDash(){const y=D.y;yearOpts($('d-year'),y);if(!D.picked)D.m=lastMonth(y);const u=D.m;
+  $('d-month').innerHTML=MONTHS.map((m,i)=>`<option value="${i}" ${i==u?'selected':''}>${m} ${y}</option>`).join('');
+  if(!KPIS.length){$('d-cats').innerHTML='<div class="card">ยังไม่มี KPI ในทะเบียน — เพิ่มที่เมนู "ทะเบียน KPI"</div>'}
+  const res=KPIS.map(k=>({k,r:status(k,y,u)}));
+  const ov=overall(y,u),sc=ov.items,score=ov.score;
+  const cnt=s=>res.filter(o=>o.r.st===s).length;
+  $('d-scoredesc').textContent=`อัตราบรรลุเป้าหมายเฉลี่ยของ ${sc.length} ตัวชี้วัด (ม.ค.-${MONTHS[u]} ${y})`;
+  $('d-gauge').innerHTML=gauge(score);
+  $('d-stat').innerHTML=`<div><b class="v-ok">${cnt('ok')}</b>ผ่าน</div><div><b class="v-bad">${cnt('bad')}</b>ไม่ผ่าน</div><div><b class="v-info">${cnt('info')}</b>ติดตาม</div><div><b style="color:var(--na)">${cnt('na')}</b>ไม่มีข้อมูล</div>`;
+  const att=res.filter(o=>o.r.st==='bad').map(o=>({...o,a:achieve(o.k,o.r)})).sort((a,b)=>a.a-b.a).slice(0,3);
+  $('d-att').innerHTML=att.length?att.map(o=>`<li><b>${esc(o.k.name)}</b><br><span class="mut">ผลลัพธ์ ${esc(fmt(o.r.v,o.r.pr?'%':o.k.unit))}${o.r.pr?' ของเดือนผ่านเกณฑ์':''} · เป้าหมาย ${tgt(o.k)} · ทำได้ ${o.a.toFixed(1)}% ของเป้า${o.k.owner?' · '+esc(o.k.owner):''}</span></li>`).join(''):'<li class="mut">ไม่มี KPI ที่ต่ำกว่าเป้า</li>';
+  $('d-catsum').innerHTML='<table>'+CATS.map(c=>{const l=res.filter(o=>o.k.cat===c.id&&(o.r.st==='ok'||o.r.st==='bad')),p=l.filter(o=>o.r.st==='ok').length;
+    return `<tr><td>${esc(c.name)}</td><td class="num" style="width:60px">${l.length?p+'/'+l.length:'–'}</td><td style="width:90px">${l.length?bar(p/l.length*100):''}</td></tr>`}).join('')+'</table>';
+  $('d-cats').innerHTML=CATS.map(c=>{const l=res.filter(o=>o.k.cat===c.id);if(!l.length)return'';
+    return `<div class="card"><h2>${esc(c.name)}</h2><div class="desc">${esc(c.desc)}</div><div class="scroll"><table><tr><th>KPI</th><th>เป้าหมาย</th><th class="num">ผลลัพธ์</th><th>แนวโน้ม</th><th>สถานะ</th></tr>`+
+    l.map(({k,r})=>{const sub=r.pr?`${esc(r.cnt)} เดือนผ่าน`:r.manual?'ค่าสะสมระบุเอง':r.month!=null?'ล่าสุด '+MONTHS[r.month]:'';
+      return `<tr class="kpi-row" data-kpi="${esc(k.id)}"><td>${esc(k.name)}</td><td>${tgt(k)}</td><td class="num ${vcls(r.st)}">${esc(fmt(r.v,r.pr?'%':k.unit))}${sub?`<div class="mut">${sub}</div>`:''}</td><td>${spark(k,y,u)}</td><td>${pill(r.st)}</td></tr>`}).join('')+'</table></div></div>'}).join('')}
+function bar(p){const c=p>=80?'var(--ok)':p>=50?'#d97706':'var(--bad)';return `<div style="background:var(--soft);border-radius:4px;height:10px"><div style="width:${p}%;background:${c};height:10px;border-radius:4px"></div></div>`}
+function gauge(v){const a=Math.PI*(1-Math.min(v,100)/100),x=100+80*Math.cos(a),y=95-80*Math.sin(a),c=v>=80?'var(--ok)':v>=60?'#d97706':'var(--bad)';
+  return `<svg viewBox="0 0 200 110" width="100%" style="max-width:240px;display:block;margin:auto" role="img" aria-label="คะแนน ${Math.round(v)}%"><path d="M20 95 A80 80 0 0 1 180 95" fill="none" stroke="var(--soft)" stroke-width="16" stroke-linecap="round"/>
+  <path d="M20 95 A80 80 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round"/>
+  <text x="100" y="88" text-anchor="middle" font-size="36" font-weight="800" fill="var(--navy)">${Math.round(v)}<tspan font-size="16">%</tspan></text></svg>`}
+function spark(k,y,u){const pts=months(k.id,y).slice(0,u+1).map((v,i)=>({v,i})).filter(o=>o.v!=null);
+  if(pts.length<2)return'<span class="mut">–</span>';const W=90,H=26,mn=Math.min(...pts.map(p=>p.v)),sp=(Math.max(...pts.map(p=>p.v))-mn)||1;
+  const X=i=>2+i/11*(W-4),Y=v=>H-3-(v-mn)/sp*(H-6),l=pts[pts.length-1],ok=pass(k,l.v);
+  return `<svg width="${W}" height="${H}"><polyline fill="none" stroke="var(--mut)" stroke-width="1.5" points="${pts.map(p=>X(p.i)+','+Y(p.v)).join(' ')}"/><circle cx="${X(l.i)}" cy="${Y(l.v)}" r="3.2" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/></svg>`}
+$('d-cats').addEventListener('click',e=>{const r=e.target.closest('[data-kpi]');if(r)kpiDetail(r.dataset.kpi)});
+$('d-year').onchange=e=>setYear(+e.target.value);$('d-month').onchange=e=>{D.m=+e.target.value;D.picked=true;renderDash()};
+async function kpiDetail(id){const k=KPIS.find(x=>x.id===id);if(!k)return;const y=D.y,vals=months(id,y),r=val(id,y),W=720,H=250,P=42;
+  const nums=vals.filter(v=>v!=null),tg=k.op==='none'?[]:[+k.target].concat(k.op==='range'?[+k.target2]:[]);
+  let lo=Math.min(...nums,...tg),hi=Math.max(...nums,...tg);if(!isFinite(lo)){lo=0;hi=1}const pad=(hi-lo)*.15||1;lo-=pad;hi+=pad;
+  const X=i=>P+i*(W-P*1.5)/11,Y=v=>H-P-(v-lo)/(hi-lo)*(H-P*1.6);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4;s+=`<line x1="${P}" x2="${W-P/2}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${+v.toFixed(2)}</text>`}
+  tg.forEach(t=>s+=`<line x1="${P}" x2="${W-P/2}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="${W-P/2}" y="${Y(t)-5}" font-size="11" text-anchor="end" fill="var(--bad)">เป้า ${t}</text>`);
+  s+=`<polyline fill="none" stroke="var(--navy)" stroke-width="2" points="${vals.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
+  vals.forEach((v,i)=>{s+=`<text x="${X(i)}" y="${H-P+20}" font-size="12" text-anchor="middle" fill="var(--ink)">${MONTHS[i]}</text>`;
+    if(v!=null){const ok=pass(k,v);s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="11" text-anchor="middle" fill="var(--ink)">${+v.toFixed(2)}</text>`}});
+  s+='</svg>';const st=status(k,y,11);
+  openModal(`<h2>${esc(k.name)} (${y})</h2><div class="desc">หน่วย ${esc(k.unit)} · เป้าหมาย ${tgt(k)} · ${AGG[k.agg]||''} = <b>${esc(fmt(st.v,st.pr?'%':k.unit))}</b> ${pill(st.st)}${k.owner?' · ผู้รับผิดชอบ '+esc(k.owner):''}</div>${s}
+  <div id="m-by" class="mut"></div>${r&&r.note?`<h2 style="margin-top:12px">หมายเหตุ / Action Plan</h2><div style="white-space:pre-wrap">${esc(r.note)}</div>`:''}
+  <div class="right"><button class="btn" id="m-close">ปิด</button></div>`);$('m-close').onclick=closeModal;
+  if(r&&r.by&&user){try{const ps=await user.profiles([r.by]);$('m-by').textContent='แก้ไขล่าสุดโดย '+((ps[r.by]&&ps[r.by].name)||'ผู้ใช้')+(r.at?' · '+new Date(r.at).toLocaleString('th-TH'):'')}catch(e){}}}
+
+/* ---------- entry ---------- */
+function owners(){return [...new Set(KPIS.map(k=>k.owner).filter(Boolean))].sort()}
+function entryKpis(){return KPIS.filter(k=>(!E.owner||k.owner===E.owner)&&(E.owner||k.cat===E.cat))}
+function renderEntry(){yearOpts($('e-year'),E.y);const os=owners();if(E.owner&&!os.includes(E.owner))E.owner='';
+  $('e-owner').innerHTML='<option value="">ทุกแผนก (แยกตามหมวด)</option>'+os.map(o=>`<option ${o===E.owner?'selected':''}>${esc(o)}</option>`).join('');
+  $('e-ro').classList.toggle('hide',canWrite);
+  if(!CATS.find(c=>c.id===E.cat))E.cat=CATS[0]&&CATS[0].id;
+  $('e-cats').classList.toggle('hide',!!E.owner);
+  $('e-cats').innerHTML=CATS.map(c=>`<button data-cat="${esc(c.id)}" class="${c.id===E.cat?'on':''}">${esc(c.name)}</button>`).join('');
+  const dis=canWrite?'':'disabled';
+  let h=`<tr><th class="name">KPI</th><th>เป้าหมาย</th>${MONTHS.map(m=>`<th class="num">${m}</th>`).join('')}<th class="num">สะสม</th><th title="เว้นว่าง = คำนวณอัตโนมัติ">ค่าสะสมระบุเอง</th><th>หมายเหตุ</th></tr>`;
+  entryKpis().forEach(k=>{const r=val(k.id,E.y)||{},m=months(k.id,E.y),dis=canWrite&&(myRole!=='editor'||!myDept||k.owner===myDept)?'':'disabled';
+    h+=`<tr data-row="${esc(k.id)}"><td class="name">${esc(k.name)}<div class="mut">${esc(k.unit)} · ${AGG[k.agg]||''}${k.owner?' · '+esc(k.owner):''}</div></td><td>${tgt(k)}</td>`+
+    m.map((v,i)=>{const p=pass(k,v);return `<td><input type="number" step="any" inputmode="decimal" aria-label="${esc(k.name)} ${MONTHS[i]}" data-k="${esc(k.id)}" data-i="${i}" value="${v??''}" class="${p===true?'ok':p===false?'bad':''}" ${dis}></td>`}).join('')+
+    `<td class="num" data-ytd="${esc(k.id)}"></td><td><input type="number" step="any" data-k="${esc(k.id)}" data-i="ytd" value="${isNum(r.ytd)?r.ytd:''}" ${dis}></td>
+    <td><button class="btn ghost sm" ${dis?'disabled':''} data-note="${esc(k.id)}">${r.note?'ดู/แก้':'+ เพิ่ม'}</button></td></tr>`});
+  if(!entryKpis().length)h+='<tr><td colspan="17" class="mut">ไม่มี KPI ในกลุ่มนี้</td></tr>';
+  $('e-table').innerHTML=h;patchEntry()}
+function patchEntry(){document.querySelectorAll('#e-table tr[data-row]').forEach(tr=>{const id=tr.dataset.row,k=KPIS.find(x=>x.id===id);if(!k)return;
+  const m=months(id,E.y),r=val(id,E.y)||{};
+  tr.querySelectorAll('input[data-i]').forEach(inp=>{const i=inp.dataset.i,v=i==='ytd'?(isNum(r.ytd)?r.ytd:null):m[+i];
+    if(document.activeElement!==inp&&String(v??'')!==inp.value)inp.value=v??'';
+    if(i!=='ytd'){const p=pass(k,document.activeElement===inp?(inp.value===''?null:+inp.value):v);inp.className=p===true?'ok':p===false?'bad':''}});
+  const s=status(k,E.y,11),c=tr.querySelector('[data-ytd]');c.className='num '+vcls(s.st);c.textContent=fmt(s.v,s.pr?'%':k.unit);
+  const nb=tr.querySelector('[data-note]');nb.textContent=r.note?'ดู/แก้':'+ เพิ่ม'})}
+$('e-year').onchange=e=>setYear(+e.target.value);
+$('e-owner').onchange=e=>{E.owner=e.target.value;LS.set('kpi.owner',E.owner);renderEntry()};
+$('e-cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){E.cat=b.dataset.cat;renderEntry()}});
+$('e-table').addEventListener('change',e=>{const t=e.target;if(t.dataset.k)saveCell(t.dataset.k,t.dataset.i,t)});
+$('e-table').addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.dataset.i!=='ytd'){const k=KPIS.find(x=>x.id===t.dataset.k),p=pass(k,t.value===''?null:+t.value);t.className=p===true?'ok':p===false?'bad':''}});
+$('e-table').addEventListener('click',e=>{const b=e.target.closest('[data-note]');if(b)editNote(b.dataset.note)});
+const queues={};
+function writeVal(id,y,fields){const key=id+'_'+y;const run=async()=>{const ref=db.doc('vals/'+key);
+    const stamp={by:me||null,at:Date.now()};
+    const snap=await ref.get();
+    if(snap.exists)await ref.update({...fields,...stamp});
+    else{const base={kpi:id,year:y,ytd:null,note:''};MONTHS.forEach((_,i)=>base['m'+i]=null);await ref.set({...base,...fields,...stamp})}};
+  const p=(queues[key]||Promise.resolve()).then(run);queues[key]=p.catch(()=>{});return p}
+async function saveCell(id,i,inp){const raw=inp.value.trim(),v=raw===''?null:+raw;if(raw!==''&&!isFinite(v)){toast('กรุณากรอกเป็นตัวเลข');return}
+  try{await writeVal(id,E.y,{[i==='ytd'?'ytd':'m'+i]:v});toast('บันทึกแล้ว')}
+  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;renderEntry();tell('บันทึกไม่สำเร็จ: บัญชีนี้ไม่มีสิทธิ์แก้ไขข้อมูล')}else tell('บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+') กรุณาลองอีกครั้ง')}}
+function piiCheck(t){return /(^|[^A-Za-z])(HN|AN)\s*[:#.\-]?\s*\d/i.test(t)||/(^|\D)\d[- ]?\d{4}[- ]?\d{5}[- ]?\d{2}[- ]?\d(\D|$)/.test(t)}
+function editNote(id){const k=KPIS.find(x=>x.id===id),r=val(id,E.y)||{};
+  openModal(`<h2>หมายเหตุ / Action Plan</h2><div class="desc">${esc(k.name)} · ปี ${E.y}</div><div class="note">ห้ามใส่ HN, AN, ชื่อผู้ป่วย หรือเลขบัตรประชาชน ให้ระบุเป็นชื่อแผนก/ประเด็นแทน</div>
+  <textarea id="m-note" rows="10" style="width:100%" ${canWrite?'':'disabled'}>${esc(r.note)}</textarea>
+  <div class="right"><button class="btn ghost" id="m-c">ปิด</button>${canWrite?'<button class="btn" id="m-s">บันทึก</button>':''}</div>`);
+  $('m-c').onclick=closeModal;if(canWrite)$('m-s').onclick=async()=>{const t=$('m-note').value;
+    if(piiCheck(t)){tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');return}
+    try{await writeVal(id,E.y,{note:t});closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
+
+/* ---------- setup (owner only) ---------- */
+function renderSetup(){$('s-add').classList.toggle('hide',!isOwner);$('s-cats').classList.toggle('hide',!isOwner);
+  $('s-msg').textContent=isOwner?'ทะเบียน KPI: ชื่อ หน่วย เป้าหมาย วิธีคิดค่าสะสม และแผนกผู้รับผิดชอบ (เฉพาะเจ้าของระบบแก้ไขได้)':'ดูอย่างเดียว — การแก้ไขทะเบียน KPI ทำได้เฉพาะศูนย์ข้อมูลคุณภาพ';
+  let h='<tr><th>รหัส</th><th>หมวด</th><th>ชื่อ KPI</th><th>หน่วย</th><th>เป้าหมาย</th><th>ค่าสะสม</th><th>นับคะแนน</th><th>ผู้รับผิดชอบ</th>'+(isOwner?'<th></th>':'')+'</tr>';
+  KPIS.forEach(k=>{const c=CATS.find(c=>c.id===k.cat);h+=`<tr><td>${esc(k.id)}</td><td>${esc(c?c.name:'')}</td><td>${esc(k.name)}</td><td>${esc(k.unit)}</td><td>${tgt(k)}</td><td>${AGG[k.agg]||''}</td><td>${k.inScore===false?'ไม่นับ':k.inScore===true||k.op!=='none'?'นับ':'–'}</td><td>${esc(k.owner)}</td>`+
+    (isOwner?`<td style="white-space:nowrap"><button class="btn ghost sm" data-edit="${esc(k.id)}">แก้ไข</button> <button class="btn red sm" data-del="${esc(k.id)}">ลบ</button></td>`:'')+'</tr>'});
+  $('s-table').innerHTML=h}
+$('p-setup').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.act==='addkpi')editKpi();else if(t.dataset.act==='cats')editCats();else if(t.dataset.edit)editKpi(t.dataset.edit);else if(t.dataset.del)delKpi(t.dataset.del)});
+function editKpi(id){const k=id?KPIS.find(x=>x.id===id):{id:'',cat:E.cat||(CATS[0]&&CATS[0].id),name:'',unit:'%',op:'>=',target:'',target2:'',agg:'avg',owner:''};
+  const o=(obj,v)=>Object.entries(obj).map(([a,b])=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`).join('');
+  openModal(`<h2>${id?'แก้ไข':'เพิ่ม'} KPI</h2><div class="form" style="margin-top:12px">
+  <label for="f-cat">หมวด</label><select id="f-cat">${CATS.map(c=>`<option value="${esc(c.id)}" ${c.id===k.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <label for="f-name">ชื่อ KPI</label><input type="text" id="f-name" value="${esc(k.name)}">
+  <label for="f-unit">หน่วย</label><input type="text" id="f-unit" value="${esc(k.unit)}" placeholder="% / ครั้ง / ราย / เท่า">
+  <label for="f-op">เงื่อนไขเป้าหมาย</label><select id="f-op">${o(OPS,k.op)}</select>
+  <label for="f-t">ค่าเป้าหมาย</label><div><input type="number" step="any" id="f-t" value="${esc(k.target??'')}" style="width:130px"> <span id="f-t2w">ถึง <input type="number" step="any" id="f-t2" value="${esc(k.target2??'')}" style="width:130px"></span></div>
+  <label for="f-agg">วิธีคิดค่าสะสม</label><select id="f-agg">${o(AGG,k.agg)}</select>
+  <label for="f-sc">นับรวมคะแนนภาพรวม</label><select id="f-sc"><option value="">อัตโนมัติ (นับเมื่อมีเป้าหมาย)</option><option value="1" ${k.inScore===true?'selected':''}>นับรวม</option><option value="0" ${k.inScore===false?'selected':''}>ไม่นับรวม</option></select>
+  <label for="f-owner">แผนกผู้รับผิดชอบ</label><input type="text" id="f-owner" list="f-owners" value="${esc(k.owner)}"><datalist id="f-owners">${owners().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  </div><p class="mut">ค่าเฉลี่ย = อัตรา % รายเดือน · ผลรวม = จำนวนครั้ง/เรื่องสะสม · ค่าล่าสุด = ผลตรวจรายรอบ · % เดือนที่ผ่าน = ค่ามาตรฐานรายเดือน เช่น น้ำทิ้ง</p>
+  <div class="right"><button class="btn ghost" id="f-c">ยกเลิก</button><button class="btn" id="f-s">บันทึก</button></div>`);
+  const sync=()=>$('f-t2w').style.display=$('f-op').value==='range'?'':'none';$('f-op').onchange=sync;sync();
+  $('f-c').onclick=closeModal;$('f-s').onclick=()=>saveKpi(id)}
+async function saveKpi(id){const g=x=>$(x).value.trim();if(!g('f-name'))return toast('กรุณาใส่ชื่อ KPI');
+  const op=g('f-op');if(op!=='none'&&g('f-t')==='')return toast('กรุณาใส่ค่าเป้าหมาย');
+  const num=x=>g(x)===''?null:+g(x);
+  const obj={cat:g('f-cat'),name:g('f-name'),unit:g('f-unit'),op,target:num('f-t'),target2:num('f-t2'),agg:g('f-agg'),owner:g('f-owner'),inScore:g('f-sc')===''?null:g('f-sc')==='1'};
+  let nid=id;if(!nid){let n=1;while(KPIS.some(k=>k.id==='K'+String(n).padStart(2,'0')))n++;nid='K'+String(n).padStart(2,'0');
+    const same=KPIS.filter(k=>k.cat===obj.cat);obj.ord=same.length?Math.max(...same.map(k=>k.ord||0))+1:KPIS.length+1}
+  else obj.ord=KPIS.find(k=>k.id===id).ord;
+  try{await db.doc('kpis/'+nid).set(obj);closeModal();toast('บันทึกแล้ว')}catch(e){tell('บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}
+async function delKpi(id){const k=KPIS.find(x=>x.id===id);if(!await ask(`ลบ KPI "${k.name}" ออกจากทะเบียน?\n(ผลลัพธ์ที่บันทึกไว้ยังเก็บอยู่ และจะกลับมาแสดงหากเพิ่มรหัสเดิม)`,'ลบ'))return;
+  try{await db.doc('kpis/'+id).delete();toast('ลบแล้ว')}catch(e){tell('ลบไม่สำเร็จ ('+(e&&e.code||'error')+')')}}
+function editCats(){openModal(`<h2>แก้ไขหมวด</h2><table id="cat-t">${CATS.map(c=>`<tr data-id="${esc(c.id)}"><td><input type="text" value="${esc(c.name)}" style="width:100%"></td><td><input type="text" value="${esc(c.desc)}" style="width:100%"></td></tr>`).join('')}</table>
+  <div class="right" style="justify-content:space-between"><button class="btn ghost" id="c-add">+ เพิ่มหมวด</button><span><button class="btn ghost" id="c-c">ยกเลิก</button> <button class="btn" id="c-s">บันทึก</button></span></div>`);
+  $('c-c').onclick=closeModal;
+  $('c-add').onclick=()=>$('cat-t').insertAdjacentHTML('beforeend','<tr data-id=""><td><input type="text" style="width:100%" placeholder="ชื่อหมวด"></td><td><input type="text" style="width:100%" placeholder="คำอธิบาย"></td></tr>');
+  $('c-s').onclick=async()=>{const rows=[...$('cat-t').rows];try{for(let i=0;i<rows.length;i++){const r=rows[i],ins=r.querySelectorAll('input'),name=ins[0].value.trim();if(!name)continue;
+      const id=r.dataset.id||('c'+String(Date.now()).slice(-6)+i);const old=CATS.find(c=>c.id===id);
+      if(!old||old.name!==name||old.desc!==ins[1].value.trim()||old.n!==i+1)await db.doc('cats/'+id).set({n:i+1,name,desc:ins[1].value.trim()})}
+    closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
+
+/* ---------- export / import ---------- */
+let downloads=null;
+function renderTools(){yearOpts($('t-year'),E.y);$('t-csv').disabled=!downloads;$('t-csvmsg').textContent=downloads?'':'การดาวน์โหลดไฟล์ใช้ไม่ได้ในมุมมองนี้';
+  $('t-file').disabled=!isOwner;if(!isOwner)$('t-impmsg').textContent='เฉพาะเจ้าของระบบนำเข้าได้'}
+const csvq=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$('t-csv').onclick=async()=>{const y=+$('t-year').value;let rows=VALS;
+  if(y!==valsYear){const s=await db.collection('vals').where('year','==',y).get();rows={};s.docs.forEach(d=>rows[d.id]=d.data())}
+  const out=[['รหัส','หมวด','KPI','หน่วย','เป้าหมาย','ผู้รับผิดชอบ',...MONTHS,'ค่าสะสมระบุเอง','หมายเหตุ']];
+  KPIS.forEach(k=>{const r=rows[k.id+'_'+y]||{},c=CATS.find(c=>c.id===k.cat);
+    out.push([k.id,c?c.name:'',k.name,k.unit,tgt(k).replace(/&[a-z#0-9]+;/g,''),k.owner,...MONTHS.map((_,i)=>isNum(r['m'+i])?r['m'+i]:''),isNum(r.ytd)?r.ytd:'',r.note||''])});
+  try{await downloads.save({filename:`KPI_${y}.csv`,data:new Blob(['\ufeff'+out.map(r=>r.map(csvq).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})})}catch(e){toast('ยกเลิกการดาวน์โหลด')}};
+function parseCSV(t){const out=[];let row=[],f='',q=false;t=t.replace(/^\ufeff/,'');
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+$('t-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const y=+$('t-year').value;e.target.value='';
+  const rows=parseCSV(await f.text()),h=rows[0]||[],mi=MONTHS.map(m=>h.indexOf(m)),yi=h.indexOf('ค่าสะสมระบุเอง');
+  if(h[0]!=='รหัส'||mi.includes(-1))return tell('รูปแบบไฟล์ไม่ตรง กรุณาใช้ไฟล์ที่ส่งออกจากระบบนี้');
+  const todo=rows.slice(1).filter(r=>r[0]&&KPIS.some(k=>k.id===r[0].trim()));
+  if(!await ask(`นำเข้าผลปี ${y} จำนวน ${todo.length} KPI?\nค่ารายเดือนของ KPI เหล่านี้จะถูกแทนที่ด้วยค่าในไฟล์`,'นำเข้า'))return;
+  const n=s=>{s=(s||'').replace(/[%,\s]/g,'');return s===''||isNaN(s)?null:+s};let ok=0;
+  for(const r of todo){const fields={};mi.forEach((c,i)=>fields['m'+i]=n(r[c]));if(yi>=0)fields.ytd=n(r[yi]);
+    try{await writeVal(r[0].trim(),y,fields);ok++;$('t-impmsg').textContent=`นำเข้าแล้ว ${ok}/${todo.length}`}catch(x){}}
+  tell(`นำเข้าสำเร็จ ${ok} จาก ${todo.length} KPI`)};
+
+/* ---------- executive board (โหมดนำเสนอผู้บริหาร) ---------- */
+const CFG_DEF={title1:'HOSPITAL PERFORMANCE & QUALITY',title2:'AUDIT FRAMEWORK',hospital:'โรงพยาบาลวิภาราม อมตะนคร',hospitalEn:'VIBHARAM AMATA NAKHON HOSPITAL',
+  focus:[{t:'1. Productivity',d:'เพิ่มประสิทธิภาพกำลังคนและควบคุม OT'},{t:'2. Quality & Safety',d:'ยกระดับคุณภาพและความปลอดภัยผู้ป่วย'},{t:'3. Financial Sustainability',d:'สร้างผลตอบแทนทางการเงินอย่างยั่งยืน'}],
+  audit:['1. Internal Audit in Accordance with Corporate Policy','2. Monthly Follow-up on Action Plans'],
+  commit:'มุ่งเน้นพัฒนาคุณภาพ ความปลอดภัย และประสบการณ์ที่ดีของผู้ป่วย เพื่อความยั่งยืนขององค์กร',
+  data:'ใช้ข้อมูลและตัวชี้วัดในการติดตามผล เพื่อการพัฒนาอย่างต่อเนื่องและการตัดสินใจอย่างมั่นใจ'};
+let CFG={};
+const cfg=k=>CFG[k]!=null&&CFG[k]!==''?CFG[k]:CFG_DEF[k];
+const ICON=['<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+ '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/>','<path d="M3 20h18M6 16l4-5 3 3 5-7"/>',
+ '<path d="M3 10v4h4l7 4V6L7 10z"/><path d="M18 9a4 4 0 010 6"/>','<path d="M5 19C5 9 11 5 20 4c-1 9-5 15-15 15z"/><path d="M5 19l8-8"/>',
+ '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 20c0-2.5 1-4.5 4-4.5"/>',
+ '<circle cx="12" cy="7" r="3"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/>','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>','<path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>'];
+const ico=(i,s=20,c='#16266B')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[i%ICON.length]}</svg>`;
+function asOf(y,u){const g=y-543,d=new Date(g,u+1,0).getDate();return `${String(d).padStart(2,'0')}/${String(u+1).padStart(2,'0')}/${String(y).slice(-2)}`}
+function level(s){return s>=90?['EXCELLENT PERFORMANCE','#16a34a']:s>=70?['GOOD PERFORMANCE','#84a91a']:s>=50?['FAIR PERFORMANCE','#ea8a0c']:['POOR PERFORMANCE','#dc2626']}
+function overall(y,u){const items=KPIS.map(k=>{const r=status(k,y,u);return{k,r,s:kpiScore(k,r)}}).filter(o=>o.s!=null);
+  return{score:items.length?items.reduce((a,o)=>a+o.s,0)/items.length:0,items}}
+function bdGauge(v){const C=[[0,50,'#e5483b'],[50,70,'#f4a21d'],[70,90,'#a8c83a'],[90,100,'#1f9d55']],R=88,cx=110,cy=104;
+  const pt=(p,r)=>{const a=Math.PI*(1-p/100);return[cx+r*Math.cos(a),cy-r*Math.sin(a)]};
+  let s=`<svg viewBox="0 0 220 118" width="220">`;
+  C.forEach(([a,b,c])=>{const[x1,y1]=pt(a,R),[x2,y2]=pt(b,R);s+=`<path data-tip="${a}-${b}%" d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="34"/>`});
+  const[mx,my]=pt(Math.min(100,v),R);
+  return s+`<circle cx="${mx}" cy="${my}" r="9" fill="#1f2433" stroke="#fff" stroke-width="3"/><rect x="62" y="70" width="96" height="40" fill="#fff59d" rx="3"/><text x="110" y="104" text-anchor="middle" font-size="40" font-weight="800" fill="#16266B">${Math.round(v)}<tspan font-size="24">%</tspan></text></svg>`}
+function mainSub(k,r,y,u){let main=fmt(r.v,r.pr?'%':k.unit),sub='';
+  if(r.pr){const m=months(k.id,y).slice(0,u+1),bad=m.map((v,i)=>({v,i})).filter(o=>o.v!=null&&pass(k,o.v)===false);
+    const cnt=['ราย','ครั้ง','เรื่อง'].includes(k.unit);
+    main=cnt?fmt(m.filter(v=>v!=null).reduce((a,b)=>a+b,0),k.unit):(bad.length?fmt(r.v,'%'):'ผ่าน 100%');
+    sub=bad.length?'เกินเป้า: '+bad.map(o=>MONTHS[o.i]+' '+(+o.v.toFixed(2))).join(', '):r.cnt+' เดือน'}
+  else if(r.manual)sub='ค่าสะสม';else if(r.month!=null)sub='ล่าสุด '+MONTHS[r.month];
+  return[main,sub]}
+function resCell(k,r,y,u){const cl={ok:'ok',bad:'bad',info:'inf',na:'na'}[r.st],[main,sub]=mainSub(k,r,y,u);
+  return `<td class="r ${cl}">${esc(main)}${sub?`<small>${esc(sub)}</small>`:''}</td>`}
+function bdCard(c,i,y,u,area){const l=KPIS.filter(k=>k.cat===c.id);const hd=`<div class="bd-ch">${ico(i)}<div><h4>${esc(c.name)}</h4><small>${esc(c.desc)}</small></div></div>`;
+  if(c.layout==='monthly'&&l.length)return `<div class="bd-c" style="grid-area:${area}">${hd}${bdFin(l,y,u)}</div>`;
+  return `<div class="bd-c" style="grid-area:${area}">${hd}<table><tr><th>KPI</th><th class="c">เป้าหมาย</th><th class="c">ผลลัพธ์ (ม.ค.-${MONTHS[u]})</th></tr>`+
+   l.map(k=>`<tr class="k" data-kpi="${esc(k.id)}" title="คลิกเพื่อดูแนวโน้มรายเดือน"><td>${esc(k.name)}</td><td class="c">${tgt(k)}</td>${resCell(k,status(k,y,u),y,u)}</tr>`).join('')+
+   (l.length?'':'<tr><td colspan="3" class="na">ยังไม่มี KPI</td></tr>')+'</table></div>'}
+function bdFin(l,y,u){const k0=l[0],m=months(k0.id,y).slice(0,u+1),W=330,H=190,P=26;const nums=m.filter(v=>v!=null),t=k0.op!=='none'?+k0.target:null;
+  let lo=Math.min(...nums,t??Infinity),hi=Math.max(...nums,t??-Infinity);if(!isFinite(lo)){lo=0;hi=1}const pd=(hi-lo)*.2||1;lo=Math.max(0,lo-pd);hi+=pd;
+  const X=i=>P+i*(W-P-10)/Math.max(u,1),Y=v=>H-22-(v-lo)/(hi-lo)*(H-40);
+  let s=`<div><div style="font-weight:800;font-size:12px;color:#16266B">${esc(k0.name)}${t!=null?` (Target ${OPS[k0.op]} ${t})`:''}</div><svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  for(let g=0;g<=3;g++){const v=lo+(hi-lo)*g/3;s+=`<line x1="${P}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e7eb"/><text x="${P-4}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#6b7280">${Math.round(v)}</text>`}
+  if(t!=null)s+=`<line x1="${P}" x2="${W-6}" y1="${Y(t)}" y2="${Y(t)}" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  s+=`<polyline fill="none" stroke="#3b6fd8" stroke-width="2.2" points="${m.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
+  m.forEach((v,i)=>{s+=`<text x="${X(i)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#374151">${MONTHS[i]}</text>`;
+    if(v!=null){const ok=pass(k0,v);s+=`<circle data-tip="${esc(k0.name)} ${MONTHS[i]} ${y}\n${+v.toFixed(2)} ${esc(k0.unit)}${ok==null?'':ok?' · ผ่านเป้า':' · ต่ำกว่าเป้า'}" cx="${X(i)}" cy="${Y(v)}" r="5" fill="${ok===false?'#dc2626':'#3b6fd8'}" stroke="#fff" stroke-width="1.5" style="cursor:pointer"/><text x="${X(i)}" y="${Y(v)-8}" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2433">${+v.toFixed(1)}</text>`}});
+  s+='</svg></div>';
+  const rest=l.slice(1);let tb=`<div style="overflow:hidden"><table><tr><th>KPI</th><th>เป้า</th>${MONTHS.slice(0,u+1).map(x=>`<th>${x}</th>`).join('')}<th>สะสม</th></tr>`;
+  rest.forEach(k=>{const mm=months(k.id,y).slice(0,u+1),st=status(k,y,u);tb+=`<tr class="k" data-kpi="${esc(k.id)}"><td>${esc(k.name)}</td><td>${tgt(k)}</td>`+
+    mm.map(v=>{const p=pass(k,v);return `<td class="${p===false?'bad':p?'ok':''}">${v==null?'-':+v.toFixed(2)}</td>`}).join('')+`<td class="${{ok:'ok',bad:'bad',info:'inf',na:'na'}[st.st]}" style="font-weight:800">${esc(fmt(st.v,st.pr?'%':''))}</td></tr>`});
+  return `<div class="bd-fin">${s}${tb}</table></div></div>`}
+function renderExec(){const y=D.y;yearOpts($('x-year'),y);if(!D.picked)D.m=lastMonth(y);const u=D.m;
+  $('x-month').innerHTML=MONTHS.map((m,i)=>`<option value="${i}" ${i==u?'selected':''}>${m} ${y}</option>`).join('');
+  $('x-cfg').classList.toggle('hide',!isOwner);
+  const ov=overall(y,u),[lv,lc]=level(ov.score),res=KPIS.map(k=>({k,r:status(k,y,u)}));
+  const att=res.filter(o=>o.r.st==='bad').map(o=>({...o,a:achieve(o.k,o.r)})).sort((a,b)=>a.a-b.a).slice(0,3);
+  const f=cfg('focus'),au=cfg('audit');
+  let h=`<div class="bd-hd"><div class="bd-t"><div class="bd-logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></div>
+   <div><h2>${esc(cfg('title1'))}<span>${esc(cfg('title2'))} ${y}</span></h2><span class="bd-badge">EXECUTIVE SUMMARY</span><span class="bd-date">ข้อมูล ณ วันที่ ${asOf(y,u)}</span></div></div>
+   <div class="bd-box"><h3>PRIORITY FOCUS ${y}</h3><div class="bd-focus">${f.map(x=>`<div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div>`).join('')}</div></div>
+   <div class="bd-box bd-audit"><h3 style="text-align:center">AUDIT CYCLE</h3>${au.map((x,i)=>`<div>${ico(i?2:7,15)}<span>${esc(x)}</span></div>`).join('')}</div>
+   <div class="bd-box bd-hosp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16266B" stroke-width="2"><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M12 7v4M10 9h4"/></svg><span>${esc(cfg('hospital'))}</span><small>${esc(cfg('hospitalEn'))}</small></div></div>`;
+  const std=CATS.length===10;
+  h+=`<div class="bd-body ${std?'':'free'}"><div class="bd-c bd-score" style="${std?'':'grid-column:span 1'}"><div class="bd-ch"><h4>OVERALL PERFORMANCE SCORE</h4></div>
+   <div class="bd-gw" id="x-gauge" title="คลิกเพื่อดูที่มาของคะแนน">${bdGauge(ov.score)}<div class="bd-leg"><div><i style="background:#1f9d55"></i>90-100 Excellent</div><div><i style="background:#a8c83a"></i>70-89 Good</div><div><i style="background:#f4a21d"></i>50-69 Fair</div><div><i style="background:#e5483b"></i>&lt;50 Poor</div></div></div>
+   <div class="bd-lvl" style="color:${lc}">${lv}</div><div style="font-size:11px;font-weight:700">ระดับผลการดำเนินงาน</div>
+   <div style="font-size:10.5px;color:#4b5563">คำนวณจากอัตราบรรลุเป้าหมายเฉลี่ยของ ${ov.items.length} ตัวชี้วัด (ม.ค.-${MONTHS[u]}${String(y).slice(-2)})</div></div>
+   <div class="bd-c bd-att"><div class="bd-ch"><h4>TOP MANAGEMENT ATTENTION</h4></div>`+
+   (att.length?att.map((o,i)=>{const n=(val(o.k.id,y)||{}).note||'',first=n.split('\n').find(s=>s.trim())||'';
+     return `<div class="bd-ai" data-kpi="${esc(o.k.id)}" title="คลิกเพื่อดูแนวโน้ม"><div class="n">${i+1}</div><div><b>${esc(o.k.name)}</b> <span>ผลลัพธ์ ${esc(mainSub(o.k,o.r,y,u).join(' '))} (เป้าหมาย ${tgt(o.k)}) ทำได้ ${o.a.toFixed(0)}% ของเป้า</span>${first?`<em>${esc(first.slice(0,90))}</em>`:''}</div></div>`}).join(''):'<div class="na">ไม่มี KPI ต่ำกว่าเป้า</div>')+'</div>';
+  CATS.forEach((c,i)=>h+=bdCard(c,i,y,u,std?'a'+(i+1):'auto'));
+  h+=`</div><div class="bd-ft"><div><b>OUR COMMITMENT</b>${esc(cfg('commit'))}</div><div><b>DATA-DRIVEN DECISION</b>${esc(cfg('data'))}</div></div>`;
+  $('x-board').innerHTML=h;fitBoard()}
+function fitBoard(){const w=$('x-wrap'),b=$('x-board');if(!b)return;const fs=document.fullscreenElement===w;
+  const s=fs?Math.min(innerWidth/1600,innerHeight/900):w.clientWidth/1600;b.style.transform=`scale(${s})`;
+  if(fs){b.style.left=((innerWidth-1600*s)/2)+'px';b.style.top=((innerHeight-900*s)/2)+'px';b.style.position='absolute';b.style.transformOrigin='0 0'}
+  else{b.style.left='0';b.style.top='0';w.style.height=(900*s)+'px'}}
+const xro=new ResizeObserver(()=>{if(page==='exec')fitBoard()});xro.observe($('x-wrap'));
+document.addEventListener('fullscreenchange',fitBoard);
+$('x-year').onchange=e=>setYear(+e.target.value);$('x-month').onchange=e=>{D.m=+e.target.value;D.picked=true;renderExec()};
+$('x-full').onclick=()=>{const w=$('x-wrap');(document.fullscreenElement?document.exitFullscreen():w.requestFullscreen()).catch(()=>toast('เบราว์เซอร์ไม่อนุญาตโหมดเต็มจอ ลองกด F11'))};
+$('x-board').addEventListener('click',e=>{const r=e.target.closest('[data-kpi]');if(r){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});kpiDetail(r.dataset.kpi);return}
+  if(e.target.closest('#x-gauge'))scoreDetail()});
+$('x-board').addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]'),tip=$('x-tip');if(!t){tip.style.display='none';return}
+  const wr=$('x-wrap').getBoundingClientRect();tip.textContent=t.dataset.tip;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX-wr.left+12,wr.width-200)+'px';tip.style.top=(e.clientY-wr.top+14)+'px'});
+$('x-board').addEventListener('mouseleave',()=>$('x-tip').style.display='none');
+function scoreDetail(){const y=D.y,u=D.m,ov=overall(y,u);
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  openModal(`<h2>ที่มาของคะแนนภาพรวม ${ov.score.toFixed(2)}%</h2><div class="desc">เฉลี่ยจาก ${ov.items.length} ตัวชี้วัด (ม.ค.-${MONTHS[u]} ${y}) · KPI หน่วย % ใช้ค่าจริง (สูงสุด 100) · KPI อื่น ผ่าน = 100 ไม่ผ่าน = 0 · กำหนด KPI ที่นับรวมได้ที่ "ทะเบียน KPI"</div>
+   <div class="scroll"><table><tr><th>KPI</th><th>ผลลัพธ์</th><th class="num">คะแนนที่ใช้</th></tr>${ov.items.slice().sort((a,b)=>a.s-b.s).map(o=>`<tr><td>${esc(o.k.name)}</td><td>${esc(fmt(o.r.v,o.r.pr?'%':o.k.unit))} ${pill(o.r.st)}</td><td class="num">${o.s.toFixed(2)}</td></tr>`).join('')}</table></div>
+   <div class="right"><button class="btn" id="sd-c">ปิด</button></div>`);$('sd-c').onclick=closeModal}
+$('x-cfg').onclick=()=>{const f=cfg('focus'),a=cfg('audit');
+  const row=(id,l,v)=>`<label for="${id}">${l}</label><input type="text" id="${id}" value="${esc(v)}">`;
+  openModal(`<h2>แก้ข้อความหัวและท้ายสไลด์</h2><div class="form" style="margin-top:10px">${row('g-t1','หัวเรื่องบรรทัด 1',cfg('title1'))}${row('g-t2','หัวเรื่องบรรทัด 2 (ต่อด้วยปี)',cfg('title2'))}
+   ${row('g-h','ชื่อโรงพยาบาล',cfg('hospital'))}${row('g-he','ชื่อภาษาอังกฤษ',cfg('hospitalEn'))}
+   ${f.map((x,i)=>row('g-f'+i,'Priority '+(i+1),x.t)+row('g-fd'+i,'คำอธิบาย '+(i+1),x.d)).join('')}
+   ${a.map((x,i)=>row('g-a'+i,'Audit Cycle '+(i+1),x)).join('')}${row('g-c','Our Commitment',cfg('commit'))}${row('g-d','Data-driven Decision',cfg('data'))}</div>
+   <div class="right"><button class="btn ghost" id="g-x">ยกเลิก</button><button class="btn" id="g-s">บันทึก</button></div>`);
+  $('g-x').onclick=closeModal;$('g-s').onclick=async()=>{const g=i=>$(i).value.trim();
+    const d={title1:g('g-t1'),title2:g('g-t2'),hospital:g('g-h'),hospitalEn:g('g-he'),focus:f.map((_,i)=>({t:g('g-f'+i),d:g('g-fd'+i)})),audit:a.map((_,i)=>g('g-a'+i)),commit:g('g-c'),data:g('g-d')};
+    try{await db.doc('cfg/main').set(d);closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}};
+
+/* ---------- Supabase adapter (เลียนแบบ API ฐานข้อมูลเดิม เพื่อใช้โค้ดหน้าเว็บชุดเดียวกัน) ---------- */
+const SB_URL='https://ombpqirbfalefhnslkjb.supabase.co',SB_KEY='sb_publishable_AWKjV4zLQSRETB2bANdgNw_tJY6W-RN',DOMAIN='qmr.local';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const TBL={vals:'dash_vals',kpis:'dash_kpis',cats:'dash_cats'};
+const errOf=e=>({code:e&&(e.code==='42501'||/row-level|permission/i.test(e.message||''))?'invalid_argument':(e&&e.code==='23514'?'pdpa':'unavailable'),message:e&&e.message});
+function toDoc(col,r){if(col==='vals')return{id:r.kpi+'_'+r.year,d:{...r,by:r.updated_by,at:r.updated_at?Date.parse(r.updated_at):null}};
+  if(col==='kpis')return{id:r.id,d:{...r,inScore:r.in_score}};if(col==='cats')return{id:r.id,d:{...r,desc:r.descr}};return{id:r.id,d:r}}
+function toRow(col,id,d){const o={...d};delete o.by;delete o.at;delete o.updated_by;delete o.updated_at;
+  if(col==='vals'){const i=id.lastIndexOf('_');o.kpi=id.slice(0,i);o.year=+id.slice(i+1)}
+  else{o.id=id;if(col==='kpis'&&'inScore' in o){o.in_score=o.inScore;delete o.inScore}if(col==='cats'&&'desc' in o){o.descr=o.desc;delete o.desc}}return o}
+const snapOf=docs=>({docs:docs.map(x=>({id:x.id,exists:true,data:()=>x.d})),size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]});
+const subs=new Set();
+function refresh(table){subs.forEach(s=>{if(s.table===table)s.kick()})}
+function query(col,f=[],ord=null){const table=TBL[col];
+  const run=async()=>{let q=sb.from(table).select('*');f.forEach(([a,v])=>q=q.eq(a,v));if(ord)q=q.order(ord);const{data,error}=await q;if(error)throw errOf(error);return snapOf(data.map(r=>toDoc(col,r)))};
+  return{where:(a,op,v)=>query(col,[...f,[a,v]],ord),orderBy:x=>query(col,f,x),get:run,
+    onSnapshot(next,err){let t=null,dead=false;const kick=()=>{clearTimeout(t);t=setTimeout(()=>run().then(s=>{if(!dead)next(s)}).catch(e=>err&&err(e)),250)};
+      const s={table,kick};subs.add(s);run().then(x=>{if(!dead)next(x)}).catch(e=>err&&err(e));
+      const ch=sb.channel('rt-'+table+'-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table},kick).subscribe();
+      return()=>{dead=true;subs.delete(s);sb.removeChannel(ch)}}}}
+function docRef(path){const[col,id]=path.split('/');
+  if(col==='cfg'){const get=async()=>{const{data,error}=await sb.from('dash_cfg').select('data').eq('id',1).maybeSingle();if(error)throw errOf(error);return{id,exists:!!data,data:()=>data&&data.data}};
+    return{get,set:async d=>{const{error}=await sb.from('dash_cfg').upsert({id:1,data:d});if(error)throw errOf(error);refresh('dash_cfg')},
+      onSnapshot(next,err){const s={table:'dash_cfg',kick:()=>get().then(next).catch(()=>{})};subs.add(s);s.kick();sb.channel('rt-cfg').on('postgres_changes',{event:'*',schema:'public',table:'dash_cfg'},s.kick).subscribe();return()=>subs.delete(s)}}}
+  const table=TBL[col],key=col==='vals'?(()=>{const i=id.lastIndexOf('_');return{kpi:id.slice(0,i),year:+id.slice(i+1)}})():{id};
+  const flt=q=>{Object.entries(key).forEach(([a,v])=>q=q.eq(a,v));return q};
+  return{id,path,
+    get:async()=>{const{data,error}=await flt(sb.from(table).select('*')).maybeSingle();if(error)throw errOf(error);const x=data&&toDoc(col,data);return{id,exists:!!data,data:()=>x&&x.d}},
+    set:async d=>{const{error}=await sb.from(table).upsert(toRow(col,id,d));if(error)throw errOf(error);refresh(table)},
+    update:async d=>{const{error}=await sb.from(table).upsert(toRow(col,id,d));if(error)throw errOf(error);refresh(table)},
+    delete:async()=>{const{error}=await flt(sb.from(table).delete());if(error)throw errOf(error);refresh(table)}}}
+const SBDB={collection:c=>query(c),doc:docRef};
+let MEMBERS={},myRole=null,myDept=null;
+const SBUSER={isOwner:async()=>myRole==='admin',can:async()=>myRole==='admin'||myRole==='editor',id:async()=>(await sb.auth.getUser()).data.user?.id||null,
+  profiles:async ids=>{const o={};ids.forEach(i=>o[i]={name:MEMBERS[i]||''});return o}};
+const SBDL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}};
+window.claude={use:async n=>({db:SBDB,user:SBUSER,downloads:SBDL})[n]||null};
+
+/* ---------- login ---------- */
+async function loadMe(){const{data:{user:u}}=await sb.auth.getUser();if(!u)return false;
+  const{data}=await sb.from('dash_members').select('role,dept,display_name').eq('user_id',u.id).maybeSingle();
+  if(!data){$('lg-msg').textContent='บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้ KPI Tracker กรุณาติดต่อศูนย์ข้อมูลคุณภาพ';await sb.auth.signOut();return false}
+  myRole=data.role;myDept=data.dept;MEMBERS[u.id]=data.display_name;
+  if(myRole==='admin'){const{data:all}=await sb.from('dash_members').select('user_id,display_name');(all||[]).forEach(m=>MEMBERS[m.user_id]=m.display_name)}
+  if(myDept&&myRole==='editor'&&!LS.get('kpi.owner')){LS.set('kpi.owner',myDept);E.owner=myDept}
+  $('who').textContent=`ผู้ใช้: ${data.display_name} (${{admin:'ผู้ดูแล',editor:'ผู้กรอกข้อมูล',viewer:'ผู้ดู'}[myRole]}${myDept?' · '+myDept:''})`;
+  $('btn-out').classList.remove('hide');$('nav-users').classList.toggle('hide',myRole!=='admin');return true}
+$('lg-form').addEventListener('submit',async e=>{e.preventDefault();const u=$('lg-user').value.trim(),p=$('lg-pass').value;$('lg-msg').textContent='กำลังเข้าสู่ระบบ…';
+  const{error}=await sb.auth.signInWithPassword({email:u.includes('@')?u:u.toLowerCase()+'@'+DOMAIN,password:p});
+  if(error){$('lg-msg').textContent='ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';return}
+  if(await loadMe()){$('login').classList.add('hide');start()}});
+$('btn-out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+/* ---------- จัดการผู้ใช้ (admin) ---------- */
+const fn=async body=>{const{data,error}=await sb.functions.invoke('dash-admin',{body});if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(x){}throw new Error(m)}return data};
+const ROLE={admin:'ผู้ดูแล',editor:'ผู้กรอกข้อมูล',viewer:'ผู้ดูอย่างเดียว'};
+async function renderUsers(){$('u-list').innerHTML='<tr><td>กำลังโหลด…</td></tr>';
+  try{const{users}=await fn({action:'list'});users.forEach(x=>MEMBERS[x.user_id]=x.display_name);
+    $('u-list').innerHTML='<tr><th>ชื่อผู้ใช้ (ล็อกอิน)</th><th>ชื่อที่แสดง</th><th>สิทธิ์</th><th>แผนก</th><th>เข้าใช้ล่าสุด</th><th></th></tr>'+users.map(x=>`<tr><td>${esc(x.username)}</td><td>${esc(x.display_name)}</td><td>${ROLE[x.role]||esc(x.role)}</td><td>${esc(x.dept||'ทุกแผนก')}</td><td>${x.last_sign_in_at?new Date(x.last_sign_in_at).toLocaleString('th-TH'):'–'}</td>
+      <td style="white-space:nowrap"><button class="btn ghost sm" data-ue='${esc(JSON.stringify(x))}'>แก้ไข</button> <button class="btn ghost sm" data-ur="${esc(x.user_id)}">ตั้งรหัสใหม่</button> <button class="btn red sm" data-ux="${esc(x.user_id)}" data-un="${esc(x.display_name)}">ถอนสิทธิ์</button></td></tr>`).join('')}
+  catch(e){$('u-list').innerHTML=`<tr><td>โหลดรายชื่อไม่สำเร็จ: ${esc(e.message)}</td></tr>`}
+  const{data:au}=await sb.from('dash_audit').select('at,user_id,kpi,year,old,new').order('at',{ascending:false}).limit(50);
+  $('u-audit').innerHTML='<tr><th>เวลา</th><th>ผู้แก้ไข</th><th>KPI</th><th>รายการที่เปลี่ยน</th></tr>'+(au||[]).map(a=>{const ch=[];const o=a.old||{},n=a.new||{};
+    MONTHS.forEach((m,i)=>{if((o['m'+i]??null)!==(n['m'+i]??null))ch.push(`${m}: ${o['m'+i]??'–'} → ${n['m'+i]??'–'}`)});if((o.ytd??null)!==(n.ytd??null))ch.push(`สะสม: ${o.ytd??'–'} → ${n.ytd??'–'}`);if((o.note||'')!==(n.note||''))ch.push('แก้หมายเหตุ');
+    const k=KPIS.find(x=>x.id===a.kpi);return `<tr><td>${new Date(a.at).toLocaleString('th-TH')}</td><td>${esc(MEMBERS[a.user_id]||'–')}</td><td>${esc(k?k.name:a.kpi)} (${a.year})</td><td>${esc(ch.join(' · ')||'–')}</td></tr>`}).join('')}
+function userForm(x){const o=Object.entries(ROLE).map(([a,b])=>`<option value="${a}" ${x&&x.role===a?'selected':''}>${b}</option>`).join('');
+  openModal(`<h2>${x?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้'}</h2><div class="form" style="margin-top:10px">
+   ${x?'':`<label for="uf-u">ชื่อผู้ใช้ (ล็อกอิน)</label><input type="text" id="uf-u" placeholder="เช่น ward5 หรือ hr01" autocomplete="off">
+   <label for="uf-p">รหัสผ่านเริ่มต้น</label><input type="text" id="uf-p" placeholder="อย่างน้อย 8 ตัว" autocomplete="off">`}
+   <label for="uf-n">ชื่อที่แสดง</label><input type="text" id="uf-n" value="${esc(x?x.display_name:'')}" placeholder="เช่น หัวหน้า Ward 5">
+   <label for="uf-r">สิทธิ์</label><select id="uf-r">${o}</select>
+   <label for="uf-d">แผนก</label><input type="text" id="uf-d" list="uf-dl" value="${esc(x?x.dept||'':'')}" placeholder="เว้นว่าง = ทุกแผนก"><datalist id="uf-dl">${owners().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
+  </div><p class="mut">ผู้กรอกข้อมูลที่ระบุแผนก จะกรอกได้เฉพาะ KPI ที่ "แผนกผู้รับผิดชอบ" ตรงกัน · ชื่อแผนกต้องสะกดให้ตรงกับในทะเบียน KPI</p>
+  <div class="right"><button class="btn ghost" id="uf-c">ยกเลิก</button><button class="btn" id="uf-s">บันทึก</button></div>`);
+  $('uf-c').onclick=closeModal;$('uf-s').onclick=async()=>{const g=i=>$(i)?$(i).value.trim():'';
+    try{if(x)await fn({action:'update',user_id:x.user_id,display_name:g('uf-n'),role:g('uf-r'),dept:g('uf-d')});
+      else{const r=await fn({action:'create',username:g('uf-u'),password:g('uf-p'),display_name:g('uf-n'),role:g('uf-r'),dept:g('uf-d')});if(r.existed)toast('พบบัญชีเดิม ผูกสิทธิ์ให้แล้ว (ใช้รหัสผ่านเดิม)')}
+      closeModal();toast('บันทึกแล้ว');renderUsers()}catch(e){tell('บันทึกไม่สำเร็จ: '+e.message)}}}
+$('p-users').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='u-add')return userForm(null);
+  if(b.dataset.ue)return userForm(JSON.parse(b.dataset.ue));
+  if(b.dataset.ur){openModal(`<h2>ตั้งรหัสผ่านใหม่</h2><input type="text" id="rp" placeholder="อย่างน้อย 8 ตัว" style="width:100%" autocomplete="off"><div class="right"><button class="btn ghost" id="rp-c">ยกเลิก</button><button class="btn" id="rp-s">บันทึก</button></div>`);
+    $('rp-c').onclick=closeModal;$('rp-s').onclick=async()=>{try{await fn({action:'reset',user_id:b.dataset.ur,password:$('rp').value});closeModal();toast('ตั้งรหัสใหม่แล้ว')}catch(x){tell('ไม่สำเร็จ: '+x.message)}};return}
+  if(b.dataset.ux){if(!await ask(`ถอนสิทธิ์ "${b.dataset.un}" ออกจาก KPI Tracker?`,'ถอนสิทธิ์'))return;try{await fn({action:'remove',user_id:b.dataset.ux});toast('ถอนสิทธิ์แล้ว');renderUsers()}catch(x){tell('ไม่สำเร็จ: '+x.message)}}});
+
+/* ---------- boot ---------- */
+function sortK(a){const ci=c=>{const i=CATS.findIndex(x=>x.id===c);return i<0?999:i};return a.slice().sort((x,y)=>ci(x.cat)-ci(y.cat)||(x.ord||0)-(y.ord||0)||x.id.localeCompare(y.id))}
+let ready=false,got={c:false,k:false};
+let timer=null;
+function maybeReady(){if(got.c&&got.k&&!ready){ready=true;clearTimeout(timer);$('state').classList.add('hide');show(page)}else if(ready)render()}
+async function start(){
+  timer=setTimeout(()=>{if(!ready)$('state').textContent='ยังเชื่อมต่อฐานข้อมูลไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'},10000);
+  db=await claude.use('db');
+  if(!db){clearTimeout(timer);$('state').textContent='เชื่อมต่อฐานข้อมูลไม่ได้';return}
+  claude.use('user').then(async u=>{user=u;if(!u)return;try{isOwner=!!(await u.isOwner());const c=await u.can('data.write');if(c===false)canWrite=false;me=await u.id();
+    const p=me&&(await u.profiles([me]))[me];$('who').textContent=p&&p.name?'ผู้ใช้: '+p.name:''}catch(e){}render()});
+  claude.use('downloads').then(d=>{downloads=d;if(page==='tools')render()});
+  db.collection('cats').orderBy('n').onSnapshot(s=>{CATS=s.docs.map(d=>({id:d.id,...d.data()}));KPIS=sortK(KPIS);if(!s.metadata.fromCache||s.size)got.c=true;maybeReady()},e=>{clearTimeout(timer);$('state').textContent='โหลดข้อมูลไม่สำเร็จ ('+e.code+')'});
+  db.collection('kpis').onSnapshot(s=>{KPIS=sortK(s.docs.map(d=>({id:d.id,...d.data()})));
+    if(!s.metadata.fromCache||s.size)got.k=true;maybeReady()},e=>{clearTimeout(timer);$('state').textContent='โหลดข้อมูลไม่สำเร็จ ('+e.code+')'});
+  db.doc('cfg/main').onSnapshot(s=>{CFG=s.exists?s.data():{};if(page==='exec'&&ready)renderExec()},()=>{});
+  watchYear(D.y);
+}
+sb.auth.getSession().then(async({data})=>{if(data.session&&await loadMe()){$('login').classList.add('hide');start()}else $('state').textContent=''});
+}
+</script>
+</body>
+</html>
