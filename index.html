@@ -242,7 +242,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
   <div class="bar">
     <label>ปี พ.ศ. <select id="e-year"></select></label>
     <label>แผนก/ผู้รับผิดชอบ <select id="e-owner"></select></label>
-    <span class="mut">พิมพ์ตัวเลขได้เลย (Enter = ลงช่องถัดไป) ช่องที่แก้จะเป็นสีเหลือง แล้วกด <b>💾 บันทึก</b> ด้านล่าง · หน่วย % กรอกเป็นตัวเลข เช่น 93.75 · จุดสีส้มมุมช่อง = เดือนนั้นมีผลวิเคราะห์ (ชี้เมาส์เพื่ออ่าน)</span>
+    <span class="mut">พิมพ์ตัวเลขได้เลย (Enter = ไปเดือนถัดไป ครบ ธ.ค. แล้วขึ้น KPI ตัวถัดไป) ช่องที่แก้จะเป็นสีเหลือง แล้วกด <b>💾 บันทึก</b> ด้านล่าง · หน่วย % กรอกเป็นตัวเลข เช่น 93.75 · จุดสีส้มมุมช่อง = เดือนนั้นมีผลวิเคราะห์ (ชี้เมาส์เพื่ออ่าน)</span>
   </div>
   <div id="e-ro" class="info hide">คุณมีสิทธิ์ดูอย่างเดียว หากต้องการกรอกข้อมูล ติดต่อศูนย์ข้อมูลคุณภาพเพื่อขอสิทธิ์ผู้แก้ไข</div>
   <div class="em-mode"><button data-emode="year">📅 ตารางทั้งปี</button><button data-emode="month">📝 กรอกทีละเดือน</button></div>
@@ -495,7 +495,7 @@ $('p-entry').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||!t.d
   if(E.mode==='month')patchMonth();else{const k=KPIS.find(x=>x.id===t.dataset.k);t.className=cellCls(k,t.dataset.f,t.value)}});
 $('p-entry').addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='INPUT'&&t.dataset.f)setTimeout(()=>t.select(),0)});
 $('p-entry').addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||t.tagName!=='INPUT'||!t.dataset.f)return;e.preventDefault();
-  const all=[...document.querySelectorAll(E.mode==='month'?'#e-mlist input[data-f]':`#e-table input[data-f="${t.dataset.f}"]`)],i=all.indexOf(t);if(all[i+1])all[i+1].focus()});
+  const all=[...document.querySelectorAll(E.mode==='month'?'#e-mlist input[data-f]':'#e-table input[data-f]:not(:disabled)')],i=all.indexOf(t);if(all[i+1])all[i+1].focus()});
 $('p-entry').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-ef],[data-emode],[data-note],#e-dosave,#e-cancel');if(!b)return;
   if(b.dataset.emode){E.mode=b.dataset.emode;LS.set('kpi.emode2',E.mode);renderEntry()}else if(b.dataset.em){E.m=+b.dataset.em;renderEntry()}else if(b.dataset.ef){E.f=b.dataset.ef;renderEntry()}
   else if(b.dataset.note)editNote(b.dataset.note);else if(b.id==='e-dosave')savePending();else if(b.id==='e-cancel')cancelPending()});
