@@ -129,7 +129,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
 .bd th.c,.bd td.c{text-align:center}
 .bd tr.k{cursor:pointer}.bd tr.k:hover td{background:#f1f5ff}
 .bd .r{text-align:center;font-weight:800;font-size:14px;line-height:1.1}
-.bd .r small{display:block;font-size:9.5px;font-weight:600;color:#6b7280}
+.bd .r small{display:block;font-size:9.5px;font-weight:600;color:#6b7280;line-height:1.1;white-space:nowrap}.bd-c>table tr.k td{line-height:1.15;padding-top:2px;padding-bottom:2px;height:32px}
 .bd .ok{color:#16a34a}.bd .bad{color:#dc2626}.bd .inf{color:#16266B}.bd .na{color:#9ca3af}
 .bd-score{grid-area:s;text-align:center}
 .bd-score h4{text-align:left}
@@ -712,7 +712,7 @@ function mainSub(k,r,y,u){let main=fmt(r.v,r.pr?'%':k.unit),sub='';
   else if(r.manual)sub='ค่าสะสม';else if(r.month!=null)sub='ล่าสุด '+MONTHS[r.month];
   return[main,sub]}
 function resCell(k,r,y,u){const cl={ok:'ok',bad:'bad',info:'inf',na:'na'}[r.st],[main,sub]=mainSub(k,r,y,u);
-  return `<td class="r ${cl}">${esc(main)}${trendHtml(k,y,u)}${sub?`<small>${esc(sub)}</small>`:''}</td>`}
+  return `<td class="r ${cl}">${esc(main)}${trendHtml(k,y,u)}<small>${sub?esc(sub):'&nbsp;'}</small></td>`}
 function bdCard(c,i,y,u,area){const l=KPIS.filter(k=>k.cat===c.id);const hd=`<div class="bd-ch">${ico(i)}<div><h4>${esc(c.name)}</h4><small>${esc(c.desc)}</small></div></div>`;
   if(c.layout==='monthly'&&l.length)return `<div class="bd-c" style="grid-area:${area}">${hd}${bdFin(l,y,u)}</div>`;
   return `<div class="bd-c" style="grid-area:${area}">${hd}<table><tr><th>KPI</th><th class="c">เป้าหมาย</th><th class="c">ผลลัพธ์ (ม.ค.-${MONTHS[u]})</th></tr>`+
