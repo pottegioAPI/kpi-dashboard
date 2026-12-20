@@ -346,7 +346,7 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 function show(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
   ['exec','dash','entry','setup','tools','users'].forEach(x=>$('p-'+x).classList.toggle('hide',x!==p));render();saveBar()}
 function render(){if(!ready)return;$('state').classList.add('hide');({users:renderUsers,exec:renderExec,dash:renderDash,entry:renderEntry,setup:renderSetup,tools:renderTools})[page]()}
-function yearOpts(sel,v){const ys=new Set([2569,thisYear,v]);Object.values(VALS).forEach(r=>ys.add(r.year));
+function yearOpts(sel,v){const ys=new Set([2569,thisYear,thisYear+1,v]);Object.values(VALS).forEach(r=>ys.add(r.year));
   sel.innerHTML=[...ys].filter(isNum).sort().map(y=>`<option ${y==v?'selected':''}>${y}</option>`).join('')}
 function watchYear(y){if(valsYear===y)return;valsYear=y;if(unsubVals)unsubVals();VALS={};
   unsubVals=db.collection('vals').where('year','==',y).onSnapshot(s=>{VALS={};s.docs.forEach(d=>VALS[d.id]=d.data());
