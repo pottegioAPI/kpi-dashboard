@@ -147,6 +147,13 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
 .su-b{font-size:12px;border-radius:6px;padding:2px 8px;background:light-dark(#eef0f4,#2a2f45);color:var(--mut);white-space:nowrap}.su-b.on{background:var(--okbg);color:var(--ok)}.su-b.off{background:light-dark(#f1f1f1,#2a2a2a)}.su-ed{color:var(--navy);font-weight:600;font-size:13.5px;white-space:nowrap}
 @media(max-width:800px){.su-row{grid-template-columns:1fr 1fr}.su-name{grid-column:1/-1}}
 .su-sec{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px}.su-sec h3{margin:0 0 8px;font-size:15px;color:var(--navy)}.su-prev{background:var(--okbg);color:var(--ok);border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:600}.su-del{color:var(--bad)!important;border-color:transparent!important}
+.em-mode{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}.em-mode button{border:0;background:var(--panel);color:var(--ink);padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}.em-mode button.on{background:var(--navy);color:#fff}
+.em-mbar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-bottom:10px}.em-mbar button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 2px;font:inherit;font-weight:700;cursor:pointer}.em-mbar button small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}.em-mbar button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.em-mbar button.on small{color:#cdd6ff}
+.em-prog{padding:12px 16px;margin-bottom:10px}.em-ph{font-size:15px}.em-pb{height:10px;background:light-dark(#e5e7eb,#2a2f45);border-radius:99px;overflow:hidden;margin:8px 0}.em-pb i{display:block;height:100%;background:var(--ok);border-radius:99px}.em-f{display:flex;gap:6px;flex-wrap:wrap}.em-f button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}.em-f button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.em-list{padding:0;overflow:hidden}.em-cat{background:light-dark(#f3f5fa,#1b2140);font-weight:800;padding:8px 16px;color:var(--navy);border-top:1px solid var(--line)}.em-cat:first-child{border-top:0}
+.em-row{display:grid;grid-template-columns:minmax(0,1.6fr) 200px minmax(0,2fr);gap:12px;align-items:start;padding:10px 16px;border-top:1px solid var(--line)}.em-row.need{background:light-dark(#fff5f3,#2e1814)}.em-k b{display:block;font-weight:600}.em-k small{color:var(--mut);font-size:12.5px}
+.em-v{display:flex;gap:6px;align-items:center}.em-v input{width:120px;font-size:16px;padding:8px 10px}.em-v input.ok{background:var(--okbg);border-color:var(--ok)}.em-v input.bad{background:var(--badbg);border-color:var(--bad)}.em-n textarea{width:100%;resize:vertical;min-height:38px;font:inherit;font-size:14px;padding:7px 10px}
+@media(max-width:800px){.em-row{grid-template-columns:1fr}.em-mbar{grid-template-columns:repeat(6,1fr)}}
 .bd-c{position:relative}.bd-mini{margin-top:2px;cursor:pointer}.bd-mt{font-size:11px;font-weight:800;color:#16266B}.bd-zoom{position:absolute;top:4px;right:4px;z-index:3;width:24px;height:24px;border-radius:6px;border:0;background:rgba(22,38,107,.08);color:#16266B;cursor:pointer;font-size:13px;line-height:24px;padding:0;opacity:.55}.bd-c:hover .bd-zoom{opacity:1;background:#16266B;color:#fff}
 #x-focus{position:absolute;inset:0;z-index:6;background:rgba(8,12,32,.72);display:none}#x-focus.on{display:block}#x-wrap #x-focus .bd.bd-fz{position:absolute;width:auto;height:auto;background:transparent;transform-origin:0 0;left:0;top:0}#x-focus .bd-fz>.bd-c{box-shadow:0 10px 40px rgba(0,0,0,.45)}#x-focus .bd-zoom{display:none}
 #x-fclose{position:absolute;top:12px;right:14px;z-index:7;background:#fff;color:#16266B;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
@@ -229,11 +236,13 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
   <div class="bar">
     <label>ปี พ.ศ. <select id="e-year"></select></label>
     <label>แผนก/ผู้รับผิดชอบ <select id="e-owner"></select></label>
-    <span class="mut">พิมพ์ตัวเลขแล้วกด Tab ระบบบันทึกทันที · เขียว = ผ่านเป้า, แดง = ไม่ผ่าน · หน่วย % กรอกเป็นตัวเลข เช่น 93.75</span>
+    <span class="mut">พิมพ์ตัวเลขแล้วกด Tab หรือคลิกที่อื่น ระบบบันทึกทันที · หน่วย % กรอกเป็นตัวเลข เช่น 93.75</span>
   </div>
   <div id="e-ro" class="info hide">คุณมีสิทธิ์ดูอย่างเดียว หากต้องการกรอกข้อมูล ติดต่อศูนย์ข้อมูลคุณภาพเพื่อขอสิทธิ์ผู้แก้ไข</div>
-  <div class="tabs-cat" id="e-cats"></div>
-  <div class="card scroll"><table class="entry" id="e-table"></table></div>
+  <div class="em-mode"><button data-emode="month">📝 กรอกทีละเดือน</button><button data-emode="year">📅 ตารางทั้งปี</button></div>
+  <div id="e-month"><div class="em-mbar" id="e-mbar"></div><div class="card em-prog" id="e-mprog"></div><div class="card em-list" id="e-mlist"></div></div>
+  <div id="e-year-wrap"><div class="tabs-cat" id="e-cats"></div>
+  <div class="card scroll"><table class="entry" id="e-table"></table></div></div>
   <div class="note">PDPA: ห้ามบันทึกข้อมูลระบุตัวผู้ป่วย (HN, AN, ชื่อ-นามสกุล, เลขบัตรประชาชน) ในช่องหมายเหตุและคำชี้แจง ระบบจะไม่ยอมบันทึกหากพบรูปแบบ HN/AN/เลขบัตร</div>
 </section>
 
@@ -334,7 +343,7 @@ function yearOpts(sel,v){const ys=new Set([2569,thisYear,v]);Object.values(VALS)
   sel.innerHTML=[...ys].filter(isNum).sort().map(y=>`<option ${y==v?'selected':''}>${y}</option>`).join('')}
 function watchYear(y){if(valsYear===y)return;valsYear=y;if(unsubVals)unsubVals();VALS={};
   unsubVals=db.collection('vals').where('year','==',y).onSnapshot(s=>{VALS={};s.docs.forEach(d=>VALS[d.id]=d.data());
-    if(page==='entry'&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#e-table'))patchEntry();else render()},
+    if(page==='entry'&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#e-table, #e-mlist'))(E.mode==='month'?patchMonth():patchEntry());else render()},
     e=>tell('โหลดข้อมูลผลลัพธ์ไม่สำเร็จ ('+e.code+')'))}
 function setYear(y){D.y=E.y=y;D.picked=false;LS.set('kpi.y',y);watchYear(y);render()}
 
@@ -414,6 +423,8 @@ async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)retu
 function owners(){return [...new Set(KPIS.map(k=>k.owner).filter(Boolean))].sort()}
 function entryKpis(){return KPIS.filter(k=>(!E.owner||k.owner===E.owner)&&(E.owner||k.cat===E.cat))}
 function renderEntry(){yearOpts($('e-year'),E.y);const os=owners();if(E.owner&&!os.includes(E.owner))E.owner='';
+  document.querySelectorAll('[data-emode]').forEach(b=>b.classList.toggle('on',b.dataset.emode===E.mode));$('e-month').classList.toggle('hide',E.mode!=='month');$('e-year-wrap').classList.toggle('hide',E.mode==='month');
+  if(E.mode==='month'){$('e-owner').innerHTML='<option value="">ทุกแผนก</option>'+os.map(o=>`<option ${o===E.owner?'selected':''}>${esc(o)}</option>`).join('');$('e-ro').classList.toggle('hide',canWrite);renderEntryMonth();return}
   $('e-owner').innerHTML='<option value="">ทุกแผนก (แยกตามหมวด)</option>'+os.map(o=>`<option ${o===E.owner?'selected':''}>${esc(o)}</option>`).join('');
   $('e-ro').classList.toggle('hide',canWrite);
   if(!CATS.find(c=>c.id===E.cat))E.cat=CATS[0]&&CATS[0].id;
@@ -535,6 +546,43 @@ function editCats(){openModal(`<h2>แก้ไขหมวด</h2><table id="ca
       const id=r.dataset.id||('c'+String(Date.now()).slice(-6)+i);const old=CATS.find(c=>c.id===id);
       if(!old||old.name!==name||old.desc!==ins[1].value.trim()||old.n!==i+1){const d={...(old||{}),n:i+1,name,desc:ins[1].value.trim()};delete d.id;await db.doc('cats/'+id).set(d)}}
     closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
+
+/* ---------- entry: monthly mode ---------- */
+E.mode=LS.get('kpi.emode')||'month';E.f='all';
+function canEditK(k){return canWrite&&!(typeof myRole!=='undefined'&&myRole==='editor'&&myDept&&k.owner!==myDept)}
+function mKpis(){return KPIS.filter(k=>!E.owner||k.owner===E.owner)}
+function emHead(){const m=E.m,ks=mKpis();
+  const filled=k=>months(k.id,E.y)[m]!=null,done=ks.filter(filled).length,pct=ks.length?Math.round(done/ks.length*100):0;
+  $('e-mbar').innerHTML=MONTHS.map((x,i)=>{const n=ks.filter(k=>months(k.id,E.y)[i]!=null).length;return `<button data-em="${i}" class="${i===m?'on':''}" title="กรอกแล้ว ${n}/${ks.length}">${x}<small>${n}/${ks.length}</small></button>`}).join('');
+  const nBad=ks.filter(k=>pass(k,months(k.id,E.y)[m])===false).length,nNoNote=ks.filter(k=>pass(k,months(k.id,E.y)[m])===false&&!String(((val(k.id,E.y)||{}).mnote||{})[m]||'').trim()).length;
+  $('e-mprog').innerHTML=`<div class="em-ph"><b>${MONTHS[m]} ${E.y}</b> กรอกแล้ว <b>${done}</b> จาก ${ks.length} KPI${nNoNote?` · <span style="color:var(--bad)">ไม่ผ่านเป้าแต่ยังไม่ใส่สาเหตุ ${nNoNote} ตัว</span>`:''}</div><div class="em-pb"><i style="width:${pct}%"></i></div>
+   <div class="em-f">${[['all','ทั้งหมด',ks.length],['todo','ยังไม่กรอก',ks.length-done],['bad','ไม่ผ่านเป้า',nBad]].map(([v,t,n])=>`<button data-ef="${v}" class="${E.f===v?'on':''}">${t} (${n})</button>`).join('')}</div>`;
+}
+function renderEntryMonth(){if(E.m==null)E.m=lastMonth(E.y);const m=E.m,ks=mKpis();emHead();
+  const filled=k=>months(k.id,E.y)[m]!=null;
+  const show=k=>E.f==='all'||(E.f==='todo'&&!filled(k))||(E.f==='bad'&&pass(k,months(k.id,E.y)[m])===false);
+  let h='';CATS.forEach(c=>{const l=ks.filter(k=>k.cat===c.id&&show(k));if(!l.length)return;h+=`<div class="em-cat">${esc(c.name)}</div>`;
+    l.forEach(k=>{const v=months(k.id,E.y)[m],r=val(k.id,E.y)||{},nt=String((r.mnote||{})[m]||''),ed=canEditK(k)?'':'disabled';
+      h+=`<div class="em-row" data-row="${esc(k.id)}"><div class="em-k"><b>${esc(k.name)}</b><small>เป้าหมาย ${tgt(k)}${k.owner?' · '+esc(k.owner):''}</small></div>
+      <div class="em-v"><input type="number" step="any" inputmode="decimal" data-k="${esc(k.id)}" data-i="${m}" value="${v??''}" placeholder="ผล (${esc(k.unit||'')})" aria-label="ผล ${esc(k.name)} ${MONTHS[m]}" ${ed}><span class="em-st"></span></div>
+      <div class="em-n"><textarea rows="1" data-mn="${esc(k.id)}" placeholder="คำชี้แจง: สาเหตุ / การแก้ไข (ถ้ามี)" ${ed}>${esc(nt)}</textarea></div></div>`})});
+  $('e-mlist').innerHTML=h||'<div class="mut" style="padding:16px">ไม่มี KPI ในรายการนี้</div>';patchMonth()}
+function patchMonth(){const m=E.m;document.querySelectorAll('#e-mlist .em-row').forEach(row=>{const k=KPIS.find(x=>x.id===row.dataset.row);if(!k)return;
+  const inp=row.querySelector('input'),ta=row.querySelector('textarea'),r=val(k.id,E.y)||{},v=months(k.id,E.y)[m];
+  if(document.activeElement!==inp&&String(v??'')!==inp.value)inp.value=v??'';
+  const nt=String((r.mnote||{})[m]||'');if(document.activeElement!==ta&&ta.value!==nt)ta.value=nt;
+  const cur=document.activeElement===inp?(inp.value===''?null:+inp.value):v,p=pass(k,cur);inp.className=p===true?'ok':p===false?'bad':'';
+  row.querySelector('.em-st').innerHTML=cur==null?'':p===true?'<span class="pill p-ok">ผ่าน</span>':p===false?'<span class="pill p-bad">ไม่ผ่าน</span>':'';
+  row.classList.toggle('need',p===false&&!ta.value.trim());ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,140)+'px'});emHead()}
+$('p-entry').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-ef],[data-emode]');if(!b)return;
+  if(b.dataset.emode){E.mode=b.dataset.emode;LS.set('kpi.emode',E.mode);renderEntry()}else if(b.dataset.em){E.m=+b.dataset.em;renderEntry()}else{E.f=b.dataset.ef;renderEntry()}});
+$('e-mlist').addEventListener('change',e=>{const t=e.target;if(t.dataset.k)saveCell(t.dataset.k,t.dataset.i,t)});
+$('e-mlist').addEventListener('input',e=>{const t=e.target;if(t.dataset.k||t.dataset.mn)patchMonth()});
+$('e-mlist').addEventListener('focusout',async e=>{const t=e.target;if(!t.dataset.mn)return;const id=t.dataset.mn,m=E.m,r=val(id,E.y)||{},txt=t.value.trim(),old=String((r.mnote||{})[m]||'').trim();if(txt===old)return;
+  if(piiCheck(txt)){tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');return}
+  const mn={...(r.mnote||{})};if(txt)mn[m]=txt;else delete mn[m];
+  try{await writeVal(id,E.y,{mnote:mn});toast('บันทึกคำชี้แจงแล้ว')}catch(err){tell(err&&err.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(err&&err.code||'error')+')')}});
+function renderEntryMonthHead(){if(E.mode==='month'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#e-mlist')))renderEntryMonth()}
 
 /* ---------- export / import ---------- */
 let downloads=null;
