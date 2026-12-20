@@ -563,7 +563,7 @@ function bdCard(c,i,y,u,area){const l=KPIS.filter(k=>k.cat===c.id);const hd=`<di
   return `<div class="bd-c" style="grid-area:${area}">${hd}<table><tr><th>KPI</th><th class="c">เป้าหมาย</th><th class="c">ผลลัพธ์ (ม.ค.-${MONTHS[u]})</th></tr>`+
    l.map(k=>{const r0=status(k,y,u),r=k.agg==='last'&&r0.st==='na'?status(k,y,11):r0;return `<tr class="k" data-kpi="${esc(k.id)}" title="คลิกเพื่อดูแนวโน้มรายเดือน"><td>${esc(k.name)}</td><td class="c">${tgt(k)}</td>${resCell(k,r,y,u)}</tr>`}).join('')+
    (l.length?'':'<tr><td colspan="3" class="na">ยังไม่มี KPI</td></tr>')+'</table></div>'}
-function bdFin(l,y,u){const k0=l[0],k1=l.find(k=>/labor/i.test(k.name))||null,W=330,H=172,P=26;
+function bdFin(l,y,u){const k0=l[0],k1=l.find(k=>/labor/i.test(k.name))||KPIS.find(k=>/labor/i.test(k.name))||null,W=330,H=172,P=26;
   const S=[{k:k0,c:'#3b6fd8',dy:-8}].concat(k1?[{k:k1,c:'#ea7a14',dy:0}]:[]);S.forEach(o=>{o.m=months(o.k.id,y).slice(0,u+1);o.t=o.k.op!=='none'?+o.k.target:null});
   const all=S.flatMap(o=>o.m.filter(v=>v!=null).concat(o.t!=null?[o.t]:[]));
   let lo=Math.min(...all),hi=Math.max(...all);if(!isFinite(lo)){lo=0;hi=1}const pd=(hi-lo)*.2||1;lo=Math.max(0,lo-pd);hi+=pd;
