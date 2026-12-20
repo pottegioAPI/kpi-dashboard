@@ -230,7 +230,6 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
     <label>ข้อมูล ณ เดือน <select id="x-month"></select></label>
     <button class="btn" id="x-full">เต็มจอ (นำเสนอ)</button>
     <button class="btn ghost" id="x-pdf" title="ดาวน์โหลด Dashboard เป็นไฟล์ PDF">⬇ PDF</button><button class="btn ghost" id="x-ppt" title="ดาวน์โหลด Dashboard เป็นไฟล์ PowerPoint">⬇ PowerPoint</button>
-    <button class="btn ghost" id="x-lensbtn" title="เปิด/ปิดแว่นขยาย เลื่อนเมาส์ไปบนสไลด์เพื่อส่องจุดที่ต้องการ">🔍 แว่นขยาย</button>
     <button class="btn ghost hide" id="x-cfg">แก้ข้อความหัวสไลด์</button>
     <span class="mut">คลิก KPI = ดูกราฟแนวโน้ม · คลิกมาตรวัด = ดูที่มาคะแนน · ชี้จุดบนกราฟ = ดูค่า</span>
   </div>
@@ -819,7 +818,7 @@ $('x-focus').addEventListener('click',e=>{if(e.target.id==='x-fclose'||e.target.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('x-focus').classList.contains('on')&&!$('modal').classList.contains('on'))closeFocus()});
 var LENS=false;const LZ=2.2;
 function lensClone(){const l=$('x-lens');l.innerHTML='';const c=$('x-board').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.querySelectorAll('.bd-zoom').forEach(x=>x.remove());c.style.cssText='';l.appendChild(c)}
-$('x-lensbtn').onclick=()=>{LENS=!LENS;$('x-lensbtn').classList.toggle('on',LENS);if(LENS){lensClone();toast('เลื่อนเมาส์บนสไลด์เพื่อส่องขยาย กดปุ่มแว่นขยายอีกครั้งเพื่อปิด')}else $('x-lens').style.display='none'};
+if($('x-lensbtn'))$('x-lensbtn').onclick=()=>{LENS=!LENS;$('x-lensbtn').classList.toggle('on',LENS);if(LENS){lensClone();toast('เลื่อนเมาส์บนสไลด์เพื่อส่องขยาย กดปุ่มแว่นขยายอีกครั้งเพื่อปิด')}else $('x-lens').style.display='none'};
 $('x-wrap').addEventListener('mousemove',e=>{if(!LENS||$('x-focus').classList.contains('on'))return;const l=$('x-lens'),br=$('x-board').getBoundingClientRect(),wr=$('x-wrap').getBoundingClientRect(),s=br.width/1600;
   const bx=(e.clientX-br.left)/s,by=(e.clientY-br.top)/s;if(bx<0||by<0||bx>1600||by>900){l.style.display='none';return}
   const L=l.offsetWidth||300,z=s*LZ;l.style.display='block';l.style.left=(e.clientX-wr.left-L/2)+'px';l.style.top=(e.clientY-wr.top-L/2)+'px';
