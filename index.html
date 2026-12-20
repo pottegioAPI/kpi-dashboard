@@ -427,7 +427,7 @@ async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)retu
     const fail=has.filter(i=>res(i).p===false),ok=has.filter(i=>res(i).p!==false&&note(i));
     const nP=has.filter(i=>res(i).p===true).length,nF=fail.length,nM=has.filter(i=>vals[i]!=null).length;
     return `<div class="kd-sum"><div><b>${nM}</b><span>เดือนที่มีผล</span></div><div class="ok"><b>${nP}</b><span>ผ่านเป้า</span></div><div class="bad"><b>${nF}</b><span>ไม่ผ่านเป้า</span></div><div><b>${has.filter(i=>note(i)).length}</b><span>เดือนที่มีคำชี้แจง</span></div></div>
-    <h3 class="kd-h">🎯 Action Plan</h3>${actTable(id,y)}
+    ${acts(id,y).length?`<h3 class="kd-h">🎯 Action Plan</h3>${actTable(id,y)}`:''}
     <h3 class="kd-h">สรุปวิเคราะห์ภาพรวมทั้งปี</h3>${r.note?`<div class="kd-note">${esc(r.note)}</div>`:'<div class="mut">ยังไม่มีสรุปภาพรวม (กรอกได้ที่หน้า "บันทึกผล KPI")</div>'}
     ${fail.length?`<h3 class="kd-h" style="color:var(--bad)">เดือนที่ไม่ผ่านเป้า: สาเหตุ / ผลวิเคราะห์</h3><div class="mn-list">${fail.map(item).join('')}</div>`:''}
     ${ok.length?`<h3 class="kd-h" style="color:var(--ok)">เดือนอื่นที่มีคำชี้แจง</h3><div class="mn-list">${ok.map(item).join('')}</div>`:''}
@@ -931,7 +931,7 @@ function acts(id,y){const r=val(id,y);return Array.isArray(r&&r.acts)?r.acts:[]}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function isLate(a){return a.st!=='done'&&!!a.due&&a.due<todayStr()}
 function thDate(s){if(!s||!/^\d{4}-\d\d-\d\d$/.test(s))return'ไม่ระบุ';const[a,b,c]=s.split('-');return `${+c} ${MONTHS[+b-1]} ${String(+a+543).slice(-2)}`}
-function actChip(id,y){const l=acts(id,y);if(!l.length)return '<span class="ac ac-none">ยังไม่มี Action Plan</span>';
+function actChip(id,y){const l=acts(id,y);if(!l.length)return '';
   const late=l.filter(isLate).length,done=l.filter(a=>a.st==='done').length,nx=l.filter(a=>a.st!=='done').sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'))[0];
   return late?`<span class="ac ac-late">Action Plan เลยกำหนด ${late} รายการ</span>`:nx?`<span class="ac ac-doing">Action Plan เสร็จ ${done}/${l.length} · ถัดไป ${thDate(nx.due)}</span>`:`<span class="ac ac-done">Action Plan เสร็จครบ ${l.length} รายการ</span>`}
 function actTable(id,y){const l=acts(id,y);if(!l.length)return '<div class="mut">ยังไม่มี Action Plan</div>';
@@ -944,7 +944,7 @@ function autoSummary(y,u,ov){const res=KPIS.map(k=>({k,r:status(k,y,u)})),ok=res
   const cs=CATS.map(c=>{const it=ov.items.filter(o=>o.k.cat===c.id);return{c,s:it.length?it.reduce((a,o)=>a+o.s,0)/it.length:null}}).filter(o=>o.s!=null).sort((a,b)=>b.s-a.s);
   L.push(`ผ่านเป้า <b>${ok}</b> จาก ${ok+bad.length} KPI${cs.length>1?` · ดีที่สุด: ${esc(cs[0].c.name.replace(/^\d+\.\s*/,''))} · ต้องเร่ง: ${esc(cs[cs.length-1].c.name.replace(/^\d+\.\s*/,''))}`:''}`);
   const wn=KPIS.filter(k=>alerts(k,y,u).length).length,noAct=bad.filter(o=>!acts(o.k.id,y).length).length,late=KPIS.reduce((a,k)=>a+acts(k.id,y).filter(isLate).length,0);
-  L.push(`${wn?`<span class="tb">⚠ เตือน ${wn} KPI</span>`:'ไม่มี KPI ที่ต้องเตือน'} · ไม่ผ่านเป้าแต่ยังไม่มี Action Plan ${noAct} KPI${late?` · <span class="tb">Action Plan เลยกำหนด ${late} รายการ</span>`:''}`);
+  L.push(`${wn?`<span class="tb">⚠ เตือน ${wn} KPI</span>`:'ไม่มี KPI ที่ต้องเตือน'} · ไม่ผ่านเป้า ${bad.length} KPI${late?` · <span class="tb">Action Plan เลยกำหนด ${late} รายการ</span>`:''}`);
   return `<div class="bd-sum"><h5>สรุปผลอัตโนมัติ</h5>${L.map(x=>`<div>${x}</div>`).join('')}</div>`}
 
 /* ---------- ติดตามการส่งข้อมูลของแต่ละแผนก ---------- */
