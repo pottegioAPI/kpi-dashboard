@@ -55,11 +55,18 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
 .att{padding-left:20px;margin:0}.att li{margin-bottom:10px}.att b{color:var(--bad)}
 .scroll{overflow-x:auto}
 .entry th,.entry td{padding:5px;font-size:14px}
-.entry td input{width:72px;text-align:right;padding:5px 6px;font-size:15px}
+.entry{table-layout:fixed;width:100%}.entry td input{width:100%;min-width:0;text-align:right;padding:5px 3px;font-size:14px;box-sizing:border-box}
 .entry td input.ok{background:var(--okbg);border-color:var(--ok)}
 .entry td input.bad{background:var(--badbg);border-color:var(--bad)}
 .entry input:disabled{opacity:.7}
-.entry .name{min-width:230px}
+.entry .name{overflow-wrap:anywhere}.entry .name .mut{font-size:11.5px}.entry th,.entry td.ec{padding:3px 2px}.entry th.num{text-align:center}
+.e-card{padding:0;overflow:auto}.entry tr.e-grp td{background:light-dark(#f3f5fa,#1b2140);color:var(--navy);font-weight:800;padding:7px 10px}
+.entry td.ec{position:relative}.entry td.hn::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#f59e0b;pointer-events:none}
+.entry .e-an{width:100%;padding:4px 2px;font-size:12.5px;white-space:nowrap}
+input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;border-color:#d4a106!important;color:#1f2937}input.err{outline:2px solid var(--bad)}
+.esave{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;background:#fffbe6;border:1px solid #e5c454;border-radius:12px;padding:10px 14px;margin-top:10px;box-shadow:0 -4px 14px rgba(0,0,0,.12);color:#5b4500}
+.an-t{width:100%;border-collapse:collapse}.an-t th,.an-t td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top;text-align:left}.an-t tr.bad td{background:light-dark(#fff5f3,#2e1814)}.an-t textarea{width:100%;resize:vertical;font:inherit;font-size:14px}
+.an-ytd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.an-ytd input{width:110px;text-align:right}
 .entry td:nth-child(2){white-space:nowrap}
 .tabs-cat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tabs-cat button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
@@ -236,13 +243,14 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
   <div class="bar">
     <label>ปี พ.ศ. <select id="e-year"></select></label>
     <label>แผนก/ผู้รับผิดชอบ <select id="e-owner"></select></label>
-    <span class="mut">พิมพ์ตัวเลขแล้วกด Tab หรือคลิกที่อื่น ระบบบันทึกทันที · หน่วย % กรอกเป็นตัวเลข เช่น 93.75</span>
+    <span class="mut">พิมพ์ตัวเลขได้เลย (Enter = ลงช่องถัดไป) ช่องที่แก้จะเป็นสีเหลือง แล้วกด <b>💾 บันทึก</b> ด้านล่าง · หน่วย % กรอกเป็นตัวเลข เช่น 93.75 · จุดสีส้มมุมช่อง = เดือนนั้นมีผลวิเคราะห์ (ชี้เมาส์เพื่ออ่าน)</span>
   </div>
   <div id="e-ro" class="info hide">คุณมีสิทธิ์ดูอย่างเดียว หากต้องการกรอกข้อมูล ติดต่อศูนย์ข้อมูลคุณภาพเพื่อขอสิทธิ์ผู้แก้ไข</div>
-  <div class="em-mode"><button data-emode="month">📝 กรอกทีละเดือน</button><button data-emode="year">📅 ตารางทั้งปี</button></div>
+  <div class="em-mode"><button data-emode="year">📅 ตารางทั้งปี</button><button data-emode="month">📝 กรอกทีละเดือน</button></div>
   <div id="e-month"><div class="em-mbar" id="e-mbar"></div><div class="card em-prog" id="e-mprog"></div><div class="card em-list" id="e-mlist"></div></div>
   <div id="e-year-wrap"><div class="tabs-cat" id="e-cats"></div>
-  <div class="card scroll"><table class="entry" id="e-table"></table></div></div>
+  <div class="card e-card"><table class="entry" id="e-table"></table></div></div>
+  <div id="e-save" class="esave hide"><span id="e-savemsg"></span><span style="flex:1"></span><button class="btn ghost" id="e-cancel">ยกเลิก</button><button class="btn" id="e-dosave">💾 บันทึก</button></div>
   <div class="note">PDPA: ห้ามบันทึกข้อมูลระบุตัวผู้ป่วย (HN, AN, ชื่อ-นามสกุล, เลขบัตรประชาชน) ในช่องหมายเหตุและคำชี้แจง ระบบจะไม่ยอมบันทึกหากพบรูปแบบ HN/AN/เลขบัตร</div>
 </section>
 
@@ -337,7 +345,7 @@ const vcls=st=>({ok:'v-ok',bad:'v-bad',info:'v-info',na:''}[st]);
 /* ---------- navigation ---------- */
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.page)});
 function show(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
-  ['exec','dash','entry','setup','tools','users'].forEach(x=>$('p-'+x).classList.toggle('hide',x!==p));render()}
+  ['exec','dash','entry','setup','tools','users'].forEach(x=>$('p-'+x).classList.toggle('hide',x!==p));render();saveBar()}
 function render(){if(!ready)return;$('state').classList.add('hide');({users:renderUsers,exec:renderExec,dash:renderDash,entry:renderEntry,setup:renderSetup,tools:renderTools})[page]()}
 function yearOpts(sel,v){const ys=new Set([2569,thisYear,v]);Object.values(VALS).forEach(r=>ys.add(r.year));
   sel.innerHTML=[...ys].filter(isNum).sort().map(y=>`<option ${y==v?'selected':''}>${y}</option>`).join('')}
@@ -421,37 +429,90 @@ async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)retu
 
 /* ---------- entry ---------- */
 function owners(){return [...new Set(KPIS.map(k=>k.owner).filter(Boolean))].sort()}
-function entryKpis(){return KPIS.filter(k=>(!E.owner||k.owner===E.owner)&&(E.owner||k.cat===E.cat))}
+function entryKpis(){return KPIS.filter(k=>(!E.owner||k.owner===E.owner)&&(E.owner||E.cat==='all'||k.cat===E.cat))}
+/* pending edits: key id|year|field -> raw text (บันทึกเมื่อกดปุ่มบันทึกเท่านั้น) */
+const PEND=new Map();E.mode=LS.get('kpi.emode2')||'year';E.f='all';if(!E.cat)E.cat='all';
+function canEditK(k){return canWrite&&!(typeof myRole!=='undefined'&&myRole==='editor'&&myDept&&k.owner!==myDept)}
+function stored(id,y,f){const r=val(id,y)||{};if(f==='note')return r.note||'';if(f.startsWith('mn'))return String((r.mnote||{})[f.slice(2)]||'');const v=r[f];return isNum(v)?String(v):''}
+function pkey(id,y,f){return id+'|'+y+'|'+f}
+function pget(id,y,f){const k=pkey(id,y,f);return PEND.has(k)?PEND.get(k):stored(id,y,f)}
+function pset(id,y,f,raw){const k=pkey(id,y,f);if(raw.trim()===stored(id,y,f).trim())PEND.delete(k);else PEND.set(k,raw);saveBar()}
+function numOf(raw){const t=String(raw).replace(/,/g,'').trim();return t===''?null:+t}
+function saveBar(){const n=PEND.size,b=$('e-save');b.classList.toggle('hide',!n||page!=='entry');$('e-savemsg').innerHTML=`✏️ แก้ไขแล้ว <b>${n}</b> ช่อง ยังไม่ได้บันทึก`}
+addEventListener('beforeunload',e=>{if(PEND.size){e.preventDefault();e.returnValue=''}});
 function renderEntry(){yearOpts($('e-year'),E.y);const os=owners();if(E.owner&&!os.includes(E.owner))E.owner='';
-  document.querySelectorAll('[data-emode]').forEach(b=>b.classList.toggle('on',b.dataset.emode===E.mode));$('e-month').classList.toggle('hide',E.mode!=='month');$('e-year-wrap').classList.toggle('hide',E.mode==='month');
-  if(E.mode==='month'){$('e-owner').innerHTML='<option value="">ทุกแผนก</option>'+os.map(o=>`<option ${o===E.owner?'selected':''}>${esc(o)}</option>`).join('');$('e-ro').classList.toggle('hide',canWrite);renderEntryMonth();return}
-  $('e-owner').innerHTML='<option value="">ทุกแผนก (แยกตามหมวด)</option>'+os.map(o=>`<option ${o===E.owner?'selected':''}>${esc(o)}</option>`).join('');
+  $('e-owner').innerHTML='<option value="">ทุกแผนก</option>'+os.map(o=>`<option ${o===E.owner?'selected':''}>${esc(o)}</option>`).join('');
   $('e-ro').classList.toggle('hide',canWrite);
-  if(!CATS.find(c=>c.id===E.cat))E.cat=CATS[0]&&CATS[0].id;
+  document.querySelectorAll('[data-emode]').forEach(b=>b.classList.toggle('on',b.dataset.emode===E.mode));
+  $('e-month').classList.toggle('hide',E.mode!=='month');$('e-year-wrap').classList.toggle('hide',E.mode==='month');
+  E.mode==='month'?renderEntryMonth():renderEntryYear();saveBar()}
+function cellCls(k,f,raw){const v=numOf(raw),p=f.startsWith('m')&&!f.startsWith('mn')?pass(k,isFinite(v)?v:null):null;return (p===true?'ok':p===false?'bad':'')+(PEND.has(pkey(k.id,E.y,f))?' dirty':'')+(raw.trim()!==''&&!isFinite(v)?' err':'')}
+function renderEntryYear(){if(E.cat!=='all'&&!CATS.find(c=>c.id===E.cat))E.cat='all';
   $('e-cats').classList.toggle('hide',!!E.owner);
-  $('e-cats').innerHTML=CATS.map(c=>`<button data-cat="${esc(c.id)}" class="${c.id===E.cat?'on':''}">${esc(c.name)}</button>`).join('');
-  const dis=canWrite?'':'disabled';
-  let h=`<tr><th class="name">KPI</th><th>เป้าหมาย</th>${MONTHS.map(m=>`<th class="num">${m}</th>`).join('')}<th class="num">สะสม</th><th title="เว้นว่าง = คำนวณอัตโนมัติ">ค่าสะสมระบุเอง</th><th>คำชี้แจง / หมายเหตุ</th></tr>`;
-  entryKpis().forEach(k=>{const r=val(k.id,E.y)||{},m=months(k.id,E.y),dis=canWrite&&(myRole!=='editor'||!myDept||k.owner===myDept)?'':'disabled';
+  $('e-cats').innerHTML=`<button data-cat="all" class="${E.cat==='all'?'on':''}">ทุกหมวด</button>`+CATS.map(c=>`<button data-cat="${esc(c.id)}" class="${c.id===E.cat?'on':''}">${esc(c.name)}</button>`).join('');
+  let h=`<colgroup><col style="width:200px"><col style="width:62px">${MONTHS.map(()=>'<col>').join('')}<col style="width:66px"><col style="width:96px"></colgroup>
+  <tr><th class="name">KPI</th><th>เป้าหมาย</th>${MONTHS.map(m=>`<th class="num">${m}</th>`).join('')}<th class="num">สะสม</th><th>ผลวิเคราะห์</th></tr>`;
+  let lastCat=null;const ks=entryKpis();
+  ks.forEach(k=>{if(E.cat==='all'||E.owner){if(k.cat!==lastCat){const c=CATS.find(c=>c.id===k.cat);h+=`<tr class="e-grp"><td colspan="16">${esc(c?c.name:'')}</td></tr>`;lastCat=k.cat}}
+    const r=val(k.id,E.y)||{},dis=canEditK(k)?'':'disabled',mn=r.mnote||{};
     h+=`<tr data-row="${esc(k.id)}"><td class="name">${esc(k.name)}<div class="mut">${esc(k.unit)} · ${AGG[k.agg]||''}${k.owner?' · '+esc(k.owner):''}</div></td><td>${tgt(k)}</td>`+
-    m.map((v,i)=>{const p=pass(k,v);return `<td><input type="number" step="any" inputmode="decimal" aria-label="${esc(k.name)} ${MONTHS[i]}" data-k="${esc(k.id)}" data-i="${i}" value="${v??''}" class="${p===true?'ok':p===false?'bad':''}" ${dis}></td>`}).join('')+
-    `<td class="num" data-ytd="${esc(k.id)}"></td><td><input type="number" step="any" data-k="${esc(k.id)}" data-i="ytd" value="${isNum(r.ytd)?r.ytd:''}" ${dis}></td>
-    <td><button class="btn ghost sm" ${dis?'disabled':''} data-note="${esc(k.id)}">${noteLbl(r)}</button></td></tr>`});
-  if(!entryKpis().length)h+='<tr><td colspan="17" class="mut">ไม่มี KPI ในกลุ่มนี้</td></tr>';
+    MONTHS.map((_,i)=>{const f='m'+i,raw=pget(k.id,E.y,f),nt=String(pget(k.id,E.y,'mn'+i)).trim();return `<td class="ec${nt?' hn':''}" ${nt?`title="${esc(MONTHS[i])}: ${esc(nt)}"`:''}><input type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(k.name)} ${MONTHS[i]}" data-k="${esc(k.id)}" data-f="${f}" value="${esc(raw)}" class="${cellCls(k,f,raw)}" ${dis}></td>`}).join('')+
+    `<td class="num" data-ytd="${esc(k.id)}"></td><td><button class="btn ghost sm e-an" data-note="${esc(k.id)}">${noteLbl(k)}</button></td></tr>`});
+  if(!ks.length)h+='<tr><td colspan="16" class="mut">ไม่มี KPI ในกลุ่มนี้</td></tr>';
   $('e-table').innerHTML=h;patchEntry()}
-function patchEntry(){document.querySelectorAll('#e-table tr[data-row]').forEach(tr=>{const id=tr.dataset.row,k=KPIS.find(x=>x.id===id);if(!k)return;
-  const m=months(id,E.y),r=val(id,E.y)||{};
-  tr.querySelectorAll('input[data-i]').forEach(inp=>{const i=inp.dataset.i,v=i==='ytd'?(isNum(r.ytd)?r.ytd:null):m[+i];
-    if(document.activeElement!==inp&&String(v??'')!==inp.value)inp.value=v??'';
-    if(i!=='ytd'){const p=pass(k,document.activeElement===inp?(inp.value===''?null:+inp.value):v);inp.className=p===true?'ok':p===false?'bad':''}});
+function patchEntry(){if(E.mode==='month')return patchMonth();document.querySelectorAll('#e-table tr[data-row]').forEach(tr=>{const id=tr.dataset.row,k=KPIS.find(x=>x.id===id);if(!k)return;
+  tr.querySelectorAll('input[data-f]').forEach(inp=>{const f=inp.dataset.f,raw=pget(id,E.y,f);if(document.activeElement!==inp&&inp.value!==raw)inp.value=raw;inp.className=cellCls(k,f,inp.value)});
   const s=status(k,E.y,11),c=tr.querySelector('[data-ytd]');c.className='num '+vcls(s.st);c.textContent=fmt(s.v,s.pr?'%':k.unit);
-  const nb=tr.querySelector('[data-note]');nb.textContent=noteLbl(r)})}
+  tr.querySelector('[data-note]').innerHTML=noteLbl(k)})}
+function noteLbl(k){let n=0;for(let i=0;i<12;i++)if(String(pget(k.id,E.y,'mn'+i)).trim())n++;return n?`📝 ${n} เดือน`:'📝 เขียน'}
+/* ---- month mode ---- */
+function mKpis(){return KPIS.filter(k=>!E.owner||k.owner===E.owner)}
+function curVal(k,i){const v=numOf(pget(k.id,E.y,'m'+i));return isFinite(v)?v:null}
+function emHead(){const m=E.m,ks=mKpis(),filled=k=>curVal(k,m)!=null,done=ks.filter(filled).length,pct=ks.length?Math.round(done/ks.length*100):0;
+  $('e-mbar').innerHTML=MONTHS.map((x,i)=>{const n=ks.filter(k=>curVal(k,i)!=null).length;return `<button data-em="${i}" class="${i===m?'on':''}">${x}<small>${n}/${ks.length}</small></button>`}).join('');
+  const bad=ks.filter(k=>pass(k,curVal(k,m))===false),noN=bad.filter(k=>!String(pget(k.id,E.y,'mn'+m)).trim()).length;
+  $('e-mprog').innerHTML=`<div class="em-ph"><b>${MONTHS[m]} ${E.y}</b> กรอกแล้ว <b>${done}</b> จาก ${ks.length} KPI${noN?` · <span style="color:var(--bad)">ไม่ผ่านเป้าแต่ยังไม่เขียนสาเหตุ ${noN} ตัว</span>`:''}</div><div class="em-pb"><i style="width:${pct}%"></i></div>
+   <div class="em-f">${[['all','ทั้งหมด',ks.length],['todo','ยังไม่กรอก',ks.length-done],['bad','ไม่ผ่านเป้า',bad.length]].map(([v,t,n])=>`<button data-ef="${v}" class="${E.f===v?'on':''}">${t} (${n})</button>`).join('')}</div>`}
+function renderEntryMonth(){if(E.m==null)E.m=lastMonth(E.y);const m=E.m,ks=mKpis();emHead();
+  const show=k=>E.f==='all'||(E.f==='todo'&&curVal(k,m)==null)||(E.f==='bad'&&pass(k,curVal(k,m))===false);
+  let h='';CATS.forEach(c=>{const l=ks.filter(k=>k.cat===c.id&&show(k));if(!l.length)return;h+=`<div class="em-cat">${esc(c.name)}</div>`;
+    l.forEach(k=>{const raw=pget(k.id,E.y,'m'+m),nt=pget(k.id,E.y,'mn'+m),ed=canEditK(k)?'':'disabled';
+      h+=`<div class="em-row" data-row="${esc(k.id)}"><div class="em-k"><b>${esc(k.name)}</b><small>เป้าหมาย ${tgt(k)}${k.owner?' · '+esc(k.owner):''}</small></div>
+      <div class="em-v"><input type="text" inputmode="decimal" autocomplete="off" data-k="${esc(k.id)}" data-f="m${m}" value="${esc(raw)}" placeholder="ผล (${esc(k.unit||'')})" aria-label="ผล ${esc(k.name)} ${MONTHS[m]}" ${ed}><span class="em-st"></span></div>
+      <div class="em-n"><textarea rows="1" data-k="${esc(k.id)}" data-f="mn${m}" placeholder="ผลวิเคราะห์: สาเหตุ / การแก้ไข" ${ed}>${esc(nt)}</textarea></div></div>`})});
+  $('e-mlist').innerHTML=h||'<div class="mut" style="padding:16px">ไม่มี KPI ในรายการนี้</div>';patchMonth()}
+function patchMonth(){const m=E.m;document.querySelectorAll('#e-mlist .em-row').forEach(row=>{const k=KPIS.find(x=>x.id===row.dataset.row);if(!k)return;
+  const inp=row.querySelector('input'),ta=row.querySelector('textarea'),raw=pget(k.id,E.y,'m'+m),nt=pget(k.id,E.y,'mn'+m);
+  if(document.activeElement!==inp&&inp.value!==raw)inp.value=raw;if(document.activeElement!==ta&&ta.value!==nt)ta.value=nt;
+  inp.className=cellCls(k,'m'+m,inp.value);ta.classList.toggle('dirty',PEND.has(pkey(k.id,E.y,'mn'+m)));
+  const v=numOf(inp.value),p=isFinite(v)?pass(k,v):null;
+  row.querySelector('.em-st').innerHTML=v==null||!isFinite(v)?'':p===true?'<span class="pill p-ok">ผ่าน</span>':p===false?'<span class="pill p-bad">ไม่ผ่าน</span>':'';
+  row.classList.toggle('need',p===false&&!ta.value.trim());ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,140)+'px'});emHead()}
+/* ---- events ---- */
 $('e-year').onchange=e=>setYear(+e.target.value);
 $('e-owner').onchange=e=>{E.owner=e.target.value;LS.set('kpi.owner',E.owner);renderEntry()};
 $('e-cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){E.cat=b.dataset.cat;renderEntry()}});
-$('e-table').addEventListener('change',e=>{const t=e.target;if(t.dataset.k)saveCell(t.dataset.k,t.dataset.i,t)});
-$('e-table').addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.dataset.i!=='ytd'){const k=KPIS.find(x=>x.id===t.dataset.k),p=pass(k,t.value===''?null:+t.value);t.className=p===true?'ok':p===false?'bad':''}});
-$('e-table').addEventListener('click',e=>{const b=e.target.closest('[data-note]');if(b)editNote(b.dataset.note)});
+$('p-entry').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||!t.dataset.f)return;pset(t.dataset.k,E.y,t.dataset.f,t.value);
+  if(E.mode==='month')patchMonth();else{const k=KPIS.find(x=>x.id===t.dataset.k);t.className=cellCls(k,t.dataset.f,t.value)}});
+$('p-entry').addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='INPUT'&&t.dataset.f)setTimeout(()=>t.select(),0)});
+$('p-entry').addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||t.tagName!=='INPUT'||!t.dataset.f)return;e.preventDefault();
+  const all=[...document.querySelectorAll(E.mode==='month'?'#e-mlist input[data-f]':`#e-table input[data-f="${t.dataset.f}"]`)],i=all.indexOf(t);if(all[i+1])all[i+1].focus()});
+$('p-entry').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-ef],[data-emode],[data-note],#e-dosave,#e-cancel');if(!b)return;
+  if(b.dataset.emode){E.mode=b.dataset.emode;LS.set('kpi.emode2',E.mode);renderEntry()}else if(b.dataset.em){E.m=+b.dataset.em;renderEntry()}else if(b.dataset.ef){E.f=b.dataset.ef;renderEntry()}
+  else if(b.dataset.note)editNote(b.dataset.note);else if(b.id==='e-dosave')savePending();else if(b.id==='e-cancel')cancelPending()});
+async function cancelPending(){if(!PEND.size)return;if(!await ask(`ยกเลิกการแก้ไขที่ยังไม่บันทึกทั้งหมด ${PEND.size} ช่อง?\nค่าจะกลับเป็นข้อมูลเดิม`,'ยกเลิกการแก้ไข'))return;PEND.clear();renderEntry();toast('ยกเลิกการแก้ไขแล้ว')}
+async function savePending(){if(!PEND.size)return;const groups={},bad=[],pii=[];
+  for(const [key,raw] of PEND){const [id,y,f]=key.split('|'),k=KPIS.find(x=>x.id===id),g=groups[id+'|'+y]||(groups[id+'|'+y]={id,y:+y,fields:{},mn:null});
+    if(f==='note'||f.startsWith('mn')){if(piiCheck(raw))pii.push(k?k.name:id);if(f==='note')g.fields.note=raw.trim();else{if(!g.mn)g.mn={...((val(id,+y)||{}).mnote||{})};const t=raw.trim();if(t)g.mn[f.slice(2)]=t;else delete g.mn[f.slice(2)]}}
+    else{const v=numOf(raw);if(v!==null&&!isFinite(v)){bad.push((k?k.name:id)+' '+(f==='ytd'?'สะสม':MONTHS[+f.slice(1)]));continue}g.fields[f]=v}}
+  if(bad.length)return tell('ช่องต่อไปนี้ไม่ใช่ตัวเลข กรุณาแก้ไขก่อนบันทึก:\n'+bad.slice(0,8).join('\n'));
+  if(pii.length)return tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน) ใน:\n'+[...new Set(pii)].join('\n')+'\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');
+  const btn=$('e-dosave');btn.disabled=true;btn.textContent='กำลังบันทึก...';let ok=0,fail=0;
+  for(const g of Object.values(groups)){const fields={...g.fields};if(g.mn)fields.mnote=g.mn;
+    try{await writeVal(g.id,g.y,fields);ok++;for(const key of [...PEND.keys()])if(key.startsWith(g.id+'|'+g.y+'|'))PEND.delete(key)}
+    catch(e){fail++;if(e&&e.code==='invalid_argument'){canWrite=false}}}
+  btn.disabled=false;btn.textContent='💾 บันทึก';renderEntry();
+  if(fail)tell(`บันทึกสำเร็จ ${ok} KPI แต่ไม่สำเร็จ ${fail} KPI\nช่องที่ยังไม่บันทึกจะยังเป็นสีเหลือง ลองกดบันทึกอีกครั้ง`);else toast(`บันทึกแล้ว ${ok} KPI`)}
 const queues={};
 function writeVal(id,y,fields){const key=id+'_'+y;const run=async()=>{const ref=db.doc('vals/'+key);
     const stamp={by:me||null,at:Date.now()};
@@ -459,21 +520,27 @@ function writeVal(id,y,fields){const key=id+'_'+y;const run=async()=>{const ref=
     if(snap.exists)await ref.update({...fields,...stamp});
     else{const base={kpi:id,year:y,ytd:null,note:'',mnote:{}};MONTHS.forEach((_,i)=>base['m'+i]=null);await ref.set({...base,...fields,...stamp})}};
   const p=(queues[key]||Promise.resolve()).then(run);queues[key]=p.catch(()=>{});return p}
-async function saveCell(id,i,inp){const raw=inp.value.trim(),v=raw===''?null:+raw;if(raw!==''&&!isFinite(v)){toast('กรุณากรอกเป็นตัวเลข');return}
-  try{await writeVal(id,E.y,{[i==='ytd'?'ytd':'m'+i]:v});toast('บันทึกแล้ว')}
-  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;renderEntry();tell('บันทึกไม่สำเร็จ: บัญชีนี้ไม่มีสิทธิ์แก้ไขข้อมูล')}else tell('บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+') กรุณาลองอีกครั้ง')}}
 function piiCheck(t){return /(^|[^A-Za-z])(HN|AN)\s*[:#.\-]?\s*\d/i.test(t)||/(^|\D)\d[- ]?\d{4}[- ]?\d{5}[- ]?\d{2}[- ]?\d(\D|$)/.test(t)}
-function mnCount(r){return Object.values((r&&r.mnote)||{}).filter(t=>String(t||'').trim()).length}
-function noteLbl(r){const n=mnCount(r);return n?`ดู/แก้ (${n} เดือน)`:r.note?'ดู/แก้':'+ เพิ่ม'}
-function editNote(id){const k=KPIS.find(x=>x.id===id),r=val(id,E.y)||{},mn=r.mnote||{},m=months(id,E.y),ro=canWrite?'':'disabled';
-  openModal(`<h2>คำชี้แจง / ผลวิเคราะห์รายเดือน</h2><div class="desc">${esc(k.name)} · ปี ${E.y} · เป้าหมาย ${tgt(k)} · กรอกได้ทั้งเดือนที่ผ่านและไม่ผ่านเป้า · แนะนำให้เขียนเป็น "สาเหตุ" และ "การแก้ไข" เพื่อตอบผู้บริหารได้ทันที</div><div class="note">ห้ามใส่ HN, AN, ชื่อผู้ป่วย หรือเลขบัตรประชาชน ให้ระบุเป็นชื่อแผนก/ประเด็นแทน</div>
-  ${MONTHS.map((mo,i)=>{const v=m[i],p=pass(k,v);return `<div class="mn-row"><div class="mn-h"><b>${mo}</b><span class="${p===true?'ok':p===false?'bad':'mut'}">${v==null?'ยังไม่มีผล':esc(fmt(v,k.unit))+(p===true?' ผ่าน':p===false?' ไม่ผ่าน':'')}</span></div><textarea data-mn="${i}" rows="2" placeholder="สาเหตุ: ...&#10;การแก้ไข / Action: ..." ${ro}>${esc(mn[i]||'')}</textarea></div>`}).join('')}
-  <h2 style="margin-top:12px">สรุปวิเคราะห์ภาพรวมทั้งปี / Action Plan</h2><textarea id="m-note" rows="4" style="width:100%" ${ro}>${esc(r.note)}</textarea>
-  <div class="right"><button class="btn ghost" id="m-c">ปิด</button>${canWrite?'<button class="btn" id="m-s">บันทึก</button>':''}</div>`);
-  $('m-c').onclick=closeModal;if(canWrite)$('m-s').onclick=async()=>{const t=$('m-note').value,o={};
-    document.querySelectorAll('#mbox [data-mn]').forEach(x=>{const v=x.value.trim();if(v)o[x.dataset.mn]=v});
-    if([t,...Object.values(o)].some(piiCheck)){tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');return}
-    try{await writeVal(id,E.y,{note:t,mnote:o});closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
+/* ---- analysis dialog: เขียน/ดูผลวิเคราะห์ของ KPI เดียว ---- */
+function editNote(id,showAll){const k=KPIS.find(x=>x.id===id),y=E.y,ed=canEditK(k),ro=ed?'':'disabled';
+  const has=i=>curVal(k,i)!=null||String(pget(id,y,'mn'+i)).trim(),idx=MONTHS.map((_,i)=>i).filter(i=>showAll||has(i));
+  openModal(`<h2>ผลวิเคราะห์: ${esc(k.name)}</h2><div class="desc">ปี ${y} · เป้าหมาย ${tgt(k)}${k.owner?' · '+esc(k.owner):''}</div>
+  <div class="note">ห้ามใส่ HN, AN, ชื่อผู้ป่วย หรือเลขบัตรประชาชน · แนะนำให้เขียนเป็น "สาเหตุ: ..." และ "การแก้ไข: ..."</div>
+  <table class="an-t"><tr><th style="width:70px">เดือน</th><th style="width:120px">ผล</th><th>สาเหตุ / ผลวิเคราะห์ / การแก้ไข</th></tr>
+  ${idx.length?idx.map(i=>{const v=curVal(k,i),p=pass(k,v);return `<tr class="${p===false?'bad':''}"><td><b>${MONTHS[i]}</b></td><td>${v==null?'<span class="mut">ยังไม่มีผล</span>':esc(fmt(v,k.unit))+'<br>'+(p===true?'<span class="pill p-ok">ผ่าน</span>':p===false?'<span class="pill p-bad">ไม่ผ่าน</span>':'')}</td>
+    <td><textarea data-an="${i}" rows="2" ${ro} placeholder="${p===false?'ไม่ผ่านเป้า: กรุณาระบุสาเหตุและการแก้ไข':'คำชี้แจง (ถ้ามี)'}">${esc(pget(id,y,'mn'+i))}</textarea></td></tr>`}).join(''):'<tr><td colspan="3" class="mut">ยังไม่มีผลรายเดือน</td></tr>'}</table>
+  ${showAll?'':'<button class="btn ghost sm" id="an-all" style="margin-top:6px">+ แสดงทุกเดือน (รวมเดือนที่ยังไม่มีผล)</button>'}
+  <div class="an-ytd"><label>ค่าสะสมทั้งปี (ระบุเอง) <input id="an-ytd" type="text" inputmode="decimal" autocomplete="off" value="${esc(pget(id,y,'ytd'))}" ${ro}></label><span class="mut">เว้นว่าง = ระบบคำนวณจากรายเดือนให้อัตโนมัติ</span></div>
+  <h3 style="margin:14px 0 6px">สรุปวิเคราะห์ภาพรวมทั้งปี / Action Plan</h3><textarea id="an-note" rows="3" style="width:100%" ${ro}>${esc(pget(id,y,'note'))}</textarea>
+  <div class="right"><button class="btn ghost" id="an-c">ยกเลิก</button>${ed?'<button class="btn" id="an-s">💾 บันทึกผลวิเคราะห์</button>':''}</div>`);
+  const collect=()=>{document.querySelectorAll('#mbox [data-an]').forEach(t=>pset(id,y,'mn'+t.dataset.an,t.value));pset(id,y,'note',$('an-note').value);pset(id,y,'ytd',$('an-ytd').value)};
+  if($("an-all"))$("an-all").onclick=()=>{collect();editNote(id,true)};
+  $('an-c').onclick=()=>{for(const key of [...PEND.keys()])if(key.startsWith(id+'|'+y+'|')&&(key.endsWith('|note')||key.endsWith('|ytd')||/\|mn\d+$/.test(key)))PEND.delete(key);closeModal();renderEntry()};
+  if(ed)$('an-s').onclick=async()=>{collect();const keys=[...PEND.keys()].filter(key=>key.startsWith(id+'|'+y+'|')&&(key.endsWith('|note')||key.endsWith('|ytd')||/\|mn\d+$/.test(key)));
+    if(!keys.length){closeModal();return}
+    const yk=pkey(id,y,'ytd');if(PEND.has(yk)&&!isFinite(numOf(PEND.get(yk))))return tell('ค่าสะสมทั้งปีต้องเป็นตัวเลข');const txt=keys.filter(x=>x!==yk).map(x=>PEND.get(x));if(txt.some(piiCheck))return tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');
+    const mn={...((val(id,y)||{}).mnote||{})},fields={};keys.forEach(x=>{const f=x.split('|')[2],t=PEND.get(x).trim();if(f==='note')fields.note=t;else if(f==='ytd')fields.ytd=numOf(t);else{if(t)mn[f.slice(2)]=t;else delete mn[f.slice(2)]}});fields.mnote=mn;
+    try{await writeVal(id,y,fields);keys.forEach(x=>PEND.delete(x));closeModal();renderEntry();toast('บันทึกผลวิเคราะห์แล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
 
 /* ---------- setup (owner only) ---------- */
 const SU={q:'',own:'',none:false,closed:new Set()};
@@ -546,43 +613,6 @@ function editCats(){openModal(`<h2>แก้ไขหมวด</h2><table id="ca
       const id=r.dataset.id||('c'+String(Date.now()).slice(-6)+i);const old=CATS.find(c=>c.id===id);
       if(!old||old.name!==name||old.desc!==ins[1].value.trim()||old.n!==i+1){const d={...(old||{}),n:i+1,name,desc:ins[1].value.trim()};delete d.id;await db.doc('cats/'+id).set(d)}}
     closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
-
-/* ---------- entry: monthly mode ---------- */
-E.mode=LS.get('kpi.emode')||'month';E.f='all';
-function canEditK(k){return canWrite&&!(typeof myRole!=='undefined'&&myRole==='editor'&&myDept&&k.owner!==myDept)}
-function mKpis(){return KPIS.filter(k=>!E.owner||k.owner===E.owner)}
-function emHead(){const m=E.m,ks=mKpis();
-  const filled=k=>months(k.id,E.y)[m]!=null,done=ks.filter(filled).length,pct=ks.length?Math.round(done/ks.length*100):0;
-  $('e-mbar').innerHTML=MONTHS.map((x,i)=>{const n=ks.filter(k=>months(k.id,E.y)[i]!=null).length;return `<button data-em="${i}" class="${i===m?'on':''}" title="กรอกแล้ว ${n}/${ks.length}">${x}<small>${n}/${ks.length}</small></button>`}).join('');
-  const nBad=ks.filter(k=>pass(k,months(k.id,E.y)[m])===false).length,nNoNote=ks.filter(k=>pass(k,months(k.id,E.y)[m])===false&&!String(((val(k.id,E.y)||{}).mnote||{})[m]||'').trim()).length;
-  $('e-mprog').innerHTML=`<div class="em-ph"><b>${MONTHS[m]} ${E.y}</b> กรอกแล้ว <b>${done}</b> จาก ${ks.length} KPI${nNoNote?` · <span style="color:var(--bad)">ไม่ผ่านเป้าแต่ยังไม่ใส่สาเหตุ ${nNoNote} ตัว</span>`:''}</div><div class="em-pb"><i style="width:${pct}%"></i></div>
-   <div class="em-f">${[['all','ทั้งหมด',ks.length],['todo','ยังไม่กรอก',ks.length-done],['bad','ไม่ผ่านเป้า',nBad]].map(([v,t,n])=>`<button data-ef="${v}" class="${E.f===v?'on':''}">${t} (${n})</button>`).join('')}</div>`;
-}
-function renderEntryMonth(){if(E.m==null)E.m=lastMonth(E.y);const m=E.m,ks=mKpis();emHead();
-  const filled=k=>months(k.id,E.y)[m]!=null;
-  const show=k=>E.f==='all'||(E.f==='todo'&&!filled(k))||(E.f==='bad'&&pass(k,months(k.id,E.y)[m])===false);
-  let h='';CATS.forEach(c=>{const l=ks.filter(k=>k.cat===c.id&&show(k));if(!l.length)return;h+=`<div class="em-cat">${esc(c.name)}</div>`;
-    l.forEach(k=>{const v=months(k.id,E.y)[m],r=val(k.id,E.y)||{},nt=String((r.mnote||{})[m]||''),ed=canEditK(k)?'':'disabled';
-      h+=`<div class="em-row" data-row="${esc(k.id)}"><div class="em-k"><b>${esc(k.name)}</b><small>เป้าหมาย ${tgt(k)}${k.owner?' · '+esc(k.owner):''}</small></div>
-      <div class="em-v"><input type="number" step="any" inputmode="decimal" data-k="${esc(k.id)}" data-i="${m}" value="${v??''}" placeholder="ผล (${esc(k.unit||'')})" aria-label="ผล ${esc(k.name)} ${MONTHS[m]}" ${ed}><span class="em-st"></span></div>
-      <div class="em-n"><textarea rows="1" data-mn="${esc(k.id)}" placeholder="คำชี้แจง: สาเหตุ / การแก้ไข (ถ้ามี)" ${ed}>${esc(nt)}</textarea></div></div>`})});
-  $('e-mlist').innerHTML=h||'<div class="mut" style="padding:16px">ไม่มี KPI ในรายการนี้</div>';patchMonth()}
-function patchMonth(){const m=E.m;document.querySelectorAll('#e-mlist .em-row').forEach(row=>{const k=KPIS.find(x=>x.id===row.dataset.row);if(!k)return;
-  const inp=row.querySelector('input'),ta=row.querySelector('textarea'),r=val(k.id,E.y)||{},v=months(k.id,E.y)[m];
-  if(document.activeElement!==inp&&String(v??'')!==inp.value)inp.value=v??'';
-  const nt=String((r.mnote||{})[m]||'');if(document.activeElement!==ta&&ta.value!==nt)ta.value=nt;
-  const cur=document.activeElement===inp?(inp.value===''?null:+inp.value):v,p=pass(k,cur);inp.className=p===true?'ok':p===false?'bad':'';
-  row.querySelector('.em-st').innerHTML=cur==null?'':p===true?'<span class="pill p-ok">ผ่าน</span>':p===false?'<span class="pill p-bad">ไม่ผ่าน</span>':'';
-  row.classList.toggle('need',p===false&&!ta.value.trim());ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,140)+'px'});emHead()}
-$('p-entry').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-ef],[data-emode]');if(!b)return;
-  if(b.dataset.emode){E.mode=b.dataset.emode;LS.set('kpi.emode',E.mode);renderEntry()}else if(b.dataset.em){E.m=+b.dataset.em;renderEntry()}else{E.f=b.dataset.ef;renderEntry()}});
-$('e-mlist').addEventListener('change',e=>{const t=e.target;if(t.dataset.k)saveCell(t.dataset.k,t.dataset.i,t)});
-$('e-mlist').addEventListener('input',e=>{const t=e.target;if(t.dataset.k||t.dataset.mn)patchMonth()});
-$('e-mlist').addEventListener('focusout',async e=>{const t=e.target;if(!t.dataset.mn)return;const id=t.dataset.mn,m=E.m,r=val(id,E.y)||{},txt=t.value.trim(),old=String((r.mnote||{})[m]||'').trim();if(txt===old)return;
-  if(piiCheck(txt)){tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');return}
-  const mn={...(r.mnote||{})};if(txt)mn[m]=txt;else delete mn[m];
-  try{await writeVal(id,E.y,{mnote:mn});toast('บันทึกคำชี้แจงแล้ว')}catch(err){tell(err&&err.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(err&&err.code||'error')+')')}});
-function renderEntryMonthHead(){if(E.mode==='month'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#e-mlist')))renderEntryMonth()}
 
 /* ---------- export / import ---------- */
 let downloads=null;
