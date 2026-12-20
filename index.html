@@ -68,6 +68,8 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
 .info{background:var(--soft);border-radius:8px;padding:9px 12px;font-size:14px;margin-bottom:12px}
 .modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 .modal.on{display:flex}
+.mn-row{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.mn-row textarea{width:100%;margin-top:4px}.mn-h{display:flex;gap:10px;align-items:center}.mn-h .ok{color:var(--ok);font-weight:700}.mn-h .bad{color:var(--bad);font-weight:700}
+.mn-list{display:grid;gap:8px}.mn-item{display:grid;grid-template-columns:110px 1fr;gap:10px;border-left:5px solid var(--na);background:light-dark(#f6f7fb,#1b2140);border-radius:8px;padding:8px 12px}.mn-item.ok{border-color:var(--ok)}.mn-item.bad{border-color:var(--bad)}.mn-m{display:flex;flex-direction:column}.mn-m span{font-size:13px;color:var(--mut)}.mn-t{white-space:pre-wrap}
 .box{background:var(--panel);border-radius:14px;max-width:840px;width:100%;max-height:90vh;overflow:auto;padding:20px}
 .form{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 12px;align-items:center}
 .right{text-align:right;margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -213,7 +215,7 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
   <div id="e-ro" class="info hide">คุณมีสิทธิ์ดูอย่างเดียว หากต้องการกรอกข้อมูล ติดต่อศูนย์ข้อมูลคุณภาพเพื่อขอสิทธิ์ผู้แก้ไข</div>
   <div class="tabs-cat" id="e-cats"></div>
   <div class="card scroll"><table class="entry" id="e-table"></table></div>
-  <div class="note">PDPA: ห้ามบันทึกข้อมูลระบุตัวผู้ป่วย (HN, AN, ชื่อ-นามสกุล, เลขบัตรประชาชน) ในช่องหมายเหตุ ระบบจะไม่ยอมบันทึกหากพบรูปแบบ HN/AN/เลขบัตร</div>
+  <div class="note">PDPA: ห้ามบันทึกข้อมูลระบุตัวผู้ป่วย (HN, AN, ชื่อ-นามสกุล, เลขบัตรประชาชน) ในช่องหมายเหตุและคำชี้แจง ระบบจะไม่ยอมบันทึกหากพบรูปแบบ HN/AN/เลขบัตร</div>
 </section>
 
 <section id="p-setup" class="hide">
@@ -358,9 +360,12 @@ async function kpiDetail(id){const k=KPIS.find(x=>x.id===id);if(!k)return;const 
   s+=`<polyline fill="none" stroke="var(--navy)" stroke-width="2" points="${vals.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
   vals.forEach((v,i)=>{s+=`<text x="${X(i)}" y="${H-P+20}" font-size="12" text-anchor="middle" fill="var(--ink)">${MONTHS[i]}</text>`;
     if(v!=null){const ok=pass(k,v);s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="11" text-anchor="middle" fill="var(--ink)">${+v.toFixed(2)}</text>`}});
+  const mn=(r&&r.mnote)||{},mnl=MONTHS.map((mo,i)=>[i,mo,String(mn[i]||'').trim()]).filter(x=>x[2]);
+  mnl.forEach(([i])=>{const v=vals[i];s+=`<circle cx="${X(i)}" cy="${v==null?H-P:Y(v)}" r="9" fill="none" stroke="#f59e0b" stroke-width="2.5"><title>${MONTHS[i]}: มีคำชี้แจง</title></circle>`});
   s+='</svg>';const st=status(k,y,11);
+  const mnh=mnl.length?`<h2 style="margin-top:12px">คำชี้แจง / ผลวิเคราะห์รายเดือน <span class="mut" style="font-size:13px;font-weight:400">(วงกลมสีส้มบนกราฟ = เดือนที่มีคำชี้แจง)</span></h2><div class="mn-list">${mnl.map(([i,mo,t])=>{const v=vals[i],p=pass(k,v);return `<div class="mn-item ${p===false?'bad':p===true?'ok':''}"><div class="mn-m"><b>${mo}</b><span>${v==null?'ยังไม่มีผล':esc(fmt(v,k.unit))}${p===true?' · ผ่าน':p===false?' · ไม่ผ่าน':''}</span></div><div class="mn-t">${esc(t)}</div></div>`}).join('')}</div>`:'<div class="mut" style="margin-top:8px">ยังไม่มีคำชี้แจงรายเดือน</div>';
   openModal(`<h2>${esc(k.name)} (${y})</h2><div class="desc">หน่วย ${esc(k.unit)} · เป้าหมาย ${tgt(k)} · ${AGG[k.agg]||''} = <b>${esc(fmt(st.v,st.pr?'%':k.unit))}</b> ${pill(st.st)}${k.owner?' · ผู้รับผิดชอบ '+esc(k.owner):''}</div>${s}
-  <div id="m-by" class="mut"></div>${r&&r.note?`<h2 style="margin-top:12px">หมายเหตุ / Action Plan</h2><div style="white-space:pre-wrap">${esc(r.note)}</div>`:''}
+  <div id="m-by" class="mut"></div>${mnh}${r&&r.note?`<h2 style="margin-top:12px">หมายเหตุรวม / Action Plan</h2><div style="white-space:pre-wrap">${esc(r.note)}</div>`:''}
   <div class="right"><button class="btn" id="m-close">ปิด</button></div>`);$('m-close').onclick=closeModal;
   if(r&&r.by&&user){try{const ps=await user.profiles([r.by]);$('m-by').textContent='แก้ไขล่าสุดโดย '+((ps[r.by]&&ps[r.by].name)||'ผู้ใช้')+(r.at?' · '+new Date(r.at).toLocaleString('th-TH'):'')}catch(e){}}}
 
@@ -374,12 +379,12 @@ function renderEntry(){yearOpts($('e-year'),E.y);const os=owners();if(E.owner&&!
   $('e-cats').classList.toggle('hide',!!E.owner);
   $('e-cats').innerHTML=CATS.map(c=>`<button data-cat="${esc(c.id)}" class="${c.id===E.cat?'on':''}">${esc(c.name)}</button>`).join('');
   const dis=canWrite?'':'disabled';
-  let h=`<tr><th class="name">KPI</th><th>เป้าหมาย</th>${MONTHS.map(m=>`<th class="num">${m}</th>`).join('')}<th class="num">สะสม</th><th title="เว้นว่าง = คำนวณอัตโนมัติ">ค่าสะสมระบุเอง</th><th>หมายเหตุ</th></tr>`;
+  let h=`<tr><th class="name">KPI</th><th>เป้าหมาย</th>${MONTHS.map(m=>`<th class="num">${m}</th>`).join('')}<th class="num">สะสม</th><th title="เว้นว่าง = คำนวณอัตโนมัติ">ค่าสะสมระบุเอง</th><th>คำชี้แจง / หมายเหตุ</th></tr>`;
   entryKpis().forEach(k=>{const r=val(k.id,E.y)||{},m=months(k.id,E.y),dis=canWrite&&(myRole!=='editor'||!myDept||k.owner===myDept)?'':'disabled';
     h+=`<tr data-row="${esc(k.id)}"><td class="name">${esc(k.name)}<div class="mut">${esc(k.unit)} · ${AGG[k.agg]||''}${k.owner?' · '+esc(k.owner):''}</div></td><td>${tgt(k)}</td>`+
     m.map((v,i)=>{const p=pass(k,v);return `<td><input type="number" step="any" inputmode="decimal" aria-label="${esc(k.name)} ${MONTHS[i]}" data-k="${esc(k.id)}" data-i="${i}" value="${v??''}" class="${p===true?'ok':p===false?'bad':''}" ${dis}></td>`}).join('')+
     `<td class="num" data-ytd="${esc(k.id)}"></td><td><input type="number" step="any" data-k="${esc(k.id)}" data-i="ytd" value="${isNum(r.ytd)?r.ytd:''}" ${dis}></td>
-    <td><button class="btn ghost sm" ${dis?'disabled':''} data-note="${esc(k.id)}">${r.note?'ดู/แก้':'+ เพิ่ม'}</button></td></tr>`});
+    <td><button class="btn ghost sm" ${dis?'disabled':''} data-note="${esc(k.id)}">${noteLbl(r)}</button></td></tr>`});
   if(!entryKpis().length)h+='<tr><td colspan="17" class="mut">ไม่มี KPI ในกลุ่มนี้</td></tr>';
   $('e-table').innerHTML=h;patchEntry()}
 function patchEntry(){document.querySelectorAll('#e-table tr[data-row]').forEach(tr=>{const id=tr.dataset.row,k=KPIS.find(x=>x.id===id);if(!k)return;
@@ -388,7 +393,7 @@ function patchEntry(){document.querySelectorAll('#e-table tr[data-row]').forEach
     if(document.activeElement!==inp&&String(v??'')!==inp.value)inp.value=v??'';
     if(i!=='ytd'){const p=pass(k,document.activeElement===inp?(inp.value===''?null:+inp.value):v);inp.className=p===true?'ok':p===false?'bad':''}});
   const s=status(k,E.y,11),c=tr.querySelector('[data-ytd]');c.className='num '+vcls(s.st);c.textContent=fmt(s.v,s.pr?'%':k.unit);
-  const nb=tr.querySelector('[data-note]');nb.textContent=r.note?'ดู/แก้':'+ เพิ่ม'})}
+  const nb=tr.querySelector('[data-note]');nb.textContent=noteLbl(r)})}
 $('e-year').onchange=e=>setYear(+e.target.value);
 $('e-owner').onchange=e=>{E.owner=e.target.value;LS.set('kpi.owner',E.owner);renderEntry()};
 $('e-cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){E.cat=b.dataset.cat;renderEntry()}});
@@ -400,19 +405,23 @@ function writeVal(id,y,fields){const key=id+'_'+y;const run=async()=>{const ref=
     const stamp={by:me||null,at:Date.now()};
     const snap=await ref.get();
     if(snap.exists)await ref.update({...fields,...stamp});
-    else{const base={kpi:id,year:y,ytd:null,note:''};MONTHS.forEach((_,i)=>base['m'+i]=null);await ref.set({...base,...fields,...stamp})}};
+    else{const base={kpi:id,year:y,ytd:null,note:'',mnote:{}};MONTHS.forEach((_,i)=>base['m'+i]=null);await ref.set({...base,...fields,...stamp})}};
   const p=(queues[key]||Promise.resolve()).then(run);queues[key]=p.catch(()=>{});return p}
 async function saveCell(id,i,inp){const raw=inp.value.trim(),v=raw===''?null:+raw;if(raw!==''&&!isFinite(v)){toast('กรุณากรอกเป็นตัวเลข');return}
   try{await writeVal(id,E.y,{[i==='ytd'?'ytd':'m'+i]:v});toast('บันทึกแล้ว')}
   catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;renderEntry();tell('บันทึกไม่สำเร็จ: บัญชีนี้ไม่มีสิทธิ์แก้ไขข้อมูล')}else tell('บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+') กรุณาลองอีกครั้ง')}}
 function piiCheck(t){return /(^|[^A-Za-z])(HN|AN)\s*[:#.\-]?\s*\d/i.test(t)||/(^|\D)\d[- ]?\d{4}[- ]?\d{5}[- ]?\d{2}[- ]?\d(\D|$)/.test(t)}
-function editNote(id){const k=KPIS.find(x=>x.id===id),r=val(id,E.y)||{};
-  openModal(`<h2>หมายเหตุ / Action Plan</h2><div class="desc">${esc(k.name)} · ปี ${E.y}</div><div class="note">ห้ามใส่ HN, AN, ชื่อผู้ป่วย หรือเลขบัตรประชาชน ให้ระบุเป็นชื่อแผนก/ประเด็นแทน</div>
-  <textarea id="m-note" rows="10" style="width:100%" ${canWrite?'':'disabled'}>${esc(r.note)}</textarea>
+function mnCount(r){return Object.values((r&&r.mnote)||{}).filter(t=>String(t||'').trim()).length}
+function noteLbl(r){const n=mnCount(r);return n?`ดู/แก้ (${n} เดือน)`:r.note?'ดู/แก้':'+ เพิ่ม'}
+function editNote(id){const k=KPIS.find(x=>x.id===id),r=val(id,E.y)||{},mn=r.mnote||{},m=months(id,E.y),ro=canWrite?'':'disabled';
+  openModal(`<h2>คำชี้แจง / ผลวิเคราะห์รายเดือน</h2><div class="desc">${esc(k.name)} · ปี ${E.y} · เป้าหมาย ${tgt(k)} · กรอกได้ทั้งเดือนที่ผ่านและไม่ผ่านเป้า</div><div class="note">ห้ามใส่ HN, AN, ชื่อผู้ป่วย หรือเลขบัตรประชาชน ให้ระบุเป็นชื่อแผนก/ประเด็นแทน</div>
+  ${MONTHS.map((mo,i)=>{const v=m[i],p=pass(k,v);return `<div class="mn-row"><div class="mn-h"><b>${mo}</b><span class="${p===true?'ok':p===false?'bad':'mut'}">${v==null?'ยังไม่มีผล':esc(fmt(v,k.unit))+(p===true?' ผ่าน':p===false?' ไม่ผ่าน':'')}</span></div><textarea data-mn="${i}" rows="2" placeholder="ปัญหาที่พบ / ผลวิเคราะห์ / สิ่งที่ต้องการชี้แจง" ${ro}>${esc(mn[i]||'')}</textarea></div>`}).join('')}
+  <h2 style="margin-top:12px">หมายเหตุรวม / Action Plan ทั้งปี</h2><textarea id="m-note" rows="4" style="width:100%" ${ro}>${esc(r.note)}</textarea>
   <div class="right"><button class="btn ghost" id="m-c">ปิด</button>${canWrite?'<button class="btn" id="m-s">บันทึก</button>':''}</div>`);
-  $('m-c').onclick=closeModal;if(canWrite)$('m-s').onclick=async()=>{const t=$('m-note').value;
-    if(piiCheck(t)){tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');return}
-    try{await writeVal(id,E.y,{note:t});closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
+  $('m-c').onclick=closeModal;if(canWrite)$('m-s').onclick=async()=>{const t=$('m-note').value,o={};
+    document.querySelectorAll('#mbox [data-mn]').forEach(x=>{const v=x.value.trim();if(v)o[x.dataset.mn]=v});
+    if([t,...Object.values(o)].some(piiCheck)){tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');return}
+    try{await writeVal(id,E.y,{note:t,mnote:o});closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
 
 /* ---------- setup (owner only) ---------- */
 function renderSetup(){$('s-add').classList.toggle('hide',!isOwner);$('s-cats').classList.toggle('hide',!isOwner);
@@ -464,9 +473,9 @@ function renderTools(){yearOpts($('t-year'),E.y);$('t-csv').disabled=!downloads;
 const csvq=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 $('t-csv').onclick=async()=>{const y=+$('t-year').value;let rows=VALS;
   if(y!==valsYear){const s=await db.collection('vals').where('year','==',y).get();rows={};s.docs.forEach(d=>rows[d.id]=d.data())}
-  const out=[['รหัส','หมวด','KPI','หน่วย','เป้าหมาย','ผู้รับผิดชอบ',...MONTHS,'ค่าสะสมระบุเอง','หมายเหตุ']];
+  const out=[['รหัส','หมวด','KPI','หน่วย','เป้าหมาย','ผู้รับผิดชอบ',...MONTHS,'ค่าสะสมระบุเอง','หมายเหตุ','คำชี้แจงรายเดือน']];
   KPIS.forEach(k=>{const r=rows[k.id+'_'+y]||{},c=CATS.find(c=>c.id===k.cat);
-    out.push([k.id,c?c.name:'',k.name,k.unit,tgt(k).replace(/&[a-z#0-9]+;/g,''),k.owner,...MONTHS.map((_,i)=>isNum(r['m'+i])?r['m'+i]:''),isNum(r.ytd)?r.ytd:'',r.note||''])});
+    out.push([k.id,c?c.name:'',k.name,k.unit,tgt(k).replace(/&[a-z#0-9]+;/g,''),k.owner,...MONTHS.map((_,i)=>isNum(r['m'+i])?r['m'+i]:''),isNum(r.ytd)?r.ytd:'',r.note||'',MONTHS.map((mo,i)=>(r.mnote||{})[i]?mo+': '+r.mnote[i]:'').filter(Boolean).join(' | ')])});
   try{await downloads.save({filename:`KPI_${y}.csv`,data:new Blob(['\ufeff'+out.map(r=>r.map(csvq).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})})}catch(e){toast('ยกเลิกการดาวน์โหลด')}};
 function parseCSV(t){const out=[];let row=[],f='',q=false;t=t.replace(/^\ufeff/,'');
   for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
@@ -552,7 +561,7 @@ function renderExec(){const y=D.y;yearOpts($('x-year'),y);if(!D.picked)D.m=lastM
    <div class="bd-lvl" style="color:${lc}">${lv}</div><div style="font-size:11px;font-weight:700">ระดับผลการดำเนินงาน</div>
    <div style="font-size:10.5px;color:#4b5563">คำนวณจากอัตราบรรลุเป้าหมายเฉลี่ยของ ${ov.items.length} ตัวชี้วัด (ม.ค.-${MONTHS[u]}${String(y).slice(-2)})</div></div>
    <div class="bd-c bd-att"><div class="bd-ch"><h4>TOP MANAGEMENT ATTENTION</h4></div>`+
-   (att.length?att.map((o,i)=>{const n=(val(o.k.id,y)||{}).note||'',first=n.split('\n').find(s=>s.trim())||'';
+   (att.length?att.map((o,i)=>{const vr=val(o.k.id,y)||{},n=String(((vr.mnote||{})[u])||vr.note||''),first=n.split('\n').find(s=>s.trim())||'';
      return `<div class="bd-ai" data-kpi="${esc(o.k.id)}" title="คลิกเพื่อดูแนวโน้ม"><div class="n">${i+1}</div><div><b>${esc(o.k.name)}</b> <span>ผลลัพธ์ ${esc(mainSub(o.k,o.r,y,u).join(' '))} (เป้าหมาย ${tgt(o.k)}) ทำได้ ${o.a.toFixed(0)}% ของเป้า</span>${first?`<em>${esc(first.slice(0,90))}</em>`:''}</div></div>`}).join(''):'<div class="na">ไม่มี KPI ต่ำกว่าเป้า</div>')+'</div>';
   CATS.forEach((c,i)=>h+=bdCard(c,i,y,u,std?'a'+(i+1):'auto'));
   h+=`</div><div class="bd-ft"><div><b>OUR COMMITMENT</b>${esc(cfg('commit'))}</div><div><b>DATA-DRIVEN DECISION</b>${esc(cfg('data'))}</div></div>`;
@@ -652,7 +661,7 @@ async function renderUsers(){$('u-list').innerHTML='<tr><td>กำลังโ�
   catch(e){$('u-list').innerHTML=`<tr><td>โหลดรายชื่อไม่สำเร็จ: ${esc(e.message)}</td></tr>`}
   const{data:au}=await sb.from('dash_audit').select('at,user_id,kpi,year,old,new').order('at',{ascending:false}).limit(50);
   $('u-audit').innerHTML='<tr><th>เวลา</th><th>ผู้แก้ไข</th><th>KPI</th><th>รายการที่เปลี่ยน</th></tr>'+(au||[]).map(a=>{const ch=[];const o=a.old||{},n=a.new||{};
-    MONTHS.forEach((m,i)=>{if((o['m'+i]??null)!==(n['m'+i]??null))ch.push(`${m}: ${o['m'+i]??'–'} → ${n['m'+i]??'–'}`)});if((o.ytd??null)!==(n.ytd??null))ch.push(`สะสม: ${o.ytd??'–'} → ${n.ytd??'–'}`);if((o.note||'')!==(n.note||''))ch.push('แก้หมายเหตุ');
+    MONTHS.forEach((m,i)=>{if((o['m'+i]??null)!==(n['m'+i]??null))ch.push(`${m}: ${o['m'+i]??'–'} → ${n['m'+i]??'–'}`)});if((o.ytd??null)!==(n.ytd??null))ch.push(`สะสม: ${o.ytd??'–'} → ${n.ytd??'–'}`);if((o.note||'')!==(n.note||''))ch.push('แก้หมายเหตุ');if(JSON.stringify(o.mnote||{})!==JSON.stringify(n.mnote||{}))ch.push('แก้คำชี้แจงรายเดือน');
     const k=KPIS.find(x=>x.id===a.kpi);return `<tr><td>${new Date(a.at).toLocaleString('th-TH')}</td><td>${esc(MEMBERS[a.user_id]||'–')}</td><td>${esc(k?k.name:a.kpi)} (${a.year})</td><td>${esc(ch.join(' · ')||'–')}</td></tr>`}).join('')}
 function userForm(x){const o=Object.entries(ROLE).map(([a,b])=>`<option value="${a}" ${x&&x.role===a?'selected':''}>${b}</option>`).join('');
   openModal(`<h2>${x?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้'}</h2><div class="form" style="margin-top:10px">
