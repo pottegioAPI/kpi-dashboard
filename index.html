@@ -139,6 +139,14 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
 .kd-h{margin:14px 0 6px;font-size:15px}.kd-note{white-space:pre-wrap;background:light-dark(#f6f7fb,#1b2140);border-radius:8px;padding:10px 12px}.kd-miss{color:var(--bad);font-style:italic}.mn-item[data-gm]{cursor:pointer}
 .kd-mbar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}.kd-mbar button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer;position:relative}.kd-mbar button.ok{border-color:var(--ok);color:var(--ok)}.kd-mbar button.bad{border-color:var(--bad);color:var(--bad)}.kd-mbar button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.kd-mbar button.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#f59e0b}
 .kd-month{border-left:6px solid var(--na);background:light-dark(#f6f7fb,#1b2140);border-radius:10px;padding:12px 14px}.kd-month.ok{border-color:var(--ok)}.kd-month.bad{border-color:var(--bad)}.kd-mh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.kd-mh>b{font-size:18px}.kd-mt{white-space:pre-wrap;font-size:15px;line-height:1.55}
+.su-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.su-stats>*{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 16px;min-width:120px;text-align:left;font:inherit;color:var(--ink)}.su-stats b{display:block;font-size:22px}.su-stats span{font-size:13px;color:var(--mut)}.su-stats button{cursor:pointer}.su-stats button.warn{border-color:#f59e0b;background:light-dark(#fff7e6,#3a2c10)}.su-stats button.warn b{color:#d97706}.su-stats button.on{outline:3px solid #f59e0b}
+.su-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.su-filter input{flex:1;min-width:220px;padding:9px 12px;font-size:15px}.su-filter select{padding:8px}
+.su-cat{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}.su-ch{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;background:light-dark(#f3f5fa,#1b2140)}.su-ch>div{flex:1}.su-ch b{display:block;font-size:15.5px}.su-ch small{color:var(--mut)}.su-arrow{transition:transform .15s;font-size:14px;color:var(--mut)}.su-cat.open .su-arrow{transform:rotate(90deg)}.su-cnt{font-size:13px;color:var(--mut);white-space:nowrap}
+.su-row{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.3fr) auto auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}.su-row.click{cursor:pointer}.su-row.click:hover{background:light-dark(#f6f8ff,#1d2446)}.su-name b{display:block;font-weight:600}.su-name small,.su-tg small{color:var(--mut);font-size:12.5px;display:block}.su-tg b{font-size:15px}
+.su-dept{display:inline-block;background:light-dark(#e8eefc,#22305e);color:var(--navy);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}.su-dept.none{background:light-dark(#fff1dc,#3a2c10);color:#b45309}
+.su-b{font-size:12px;border-radius:6px;padding:2px 8px;background:light-dark(#eef0f4,#2a2f45);color:var(--mut);white-space:nowrap}.su-b.on{background:var(--okbg);color:var(--ok)}.su-b.off{background:light-dark(#f1f1f1,#2a2a2a)}.su-ed{color:var(--navy);font-weight:600;font-size:13.5px;white-space:nowrap}
+@media(max-width:800px){.su-row{grid-template-columns:1fr 1fr}.su-name{grid-column:1/-1}}
+.su-sec{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px}.su-sec h3{margin:0 0 8px;font-size:15px;color:var(--navy)}.su-prev{background:var(--okbg);color:var(--ok);border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:600}.su-del{color:var(--bad)!important;border-color:transparent!important}
 .bd-c{position:relative}.bd-mini{margin-top:2px;cursor:pointer}.bd-mt{font-size:11px;font-weight:800;color:#16266B}.bd-zoom{position:absolute;top:4px;right:4px;z-index:3;width:24px;height:24px;border-radius:6px;border:0;background:rgba(22,38,107,.08);color:#16266B;cursor:pointer;font-size:13px;line-height:24px;padding:0;opacity:.55}.bd-c:hover .bd-zoom{opacity:1;background:#16266B;color:#fff}
 #x-focus{position:absolute;inset:0;z-index:6;background:rgba(8,12,32,.72);display:none}#x-focus.on{display:block}#x-wrap #x-focus .bd.bd-fz{position:absolute;width:auto;height:auto;background:transparent;transform-origin:0 0;left:0;top:0}#x-focus .bd-fz>.bd-c{box-shadow:0 10px 40px rgba(0,0,0,.45)}#x-focus .bd-zoom{display:none}
 #x-fclose{position:absolute;top:12px;right:14px;z-index:7;background:#fff;color:#16266B;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
@@ -235,7 +243,7 @@ th{font-size:13px;color:var(--navy);background:var(--soft);font-weight:700}
     <button class="btn ghost" data-act="cats" id="s-cats">แก้ไขหมวด</button>
     <span class="mut" id="s-msg">ทะเบียน KPI: ชื่อ หน่วย เป้าหมาย วิธีคิดค่าสะสม และแผนกผู้รับผิดชอบ</span>
   </div>
-  <div class="card scroll"><table id="s-table"></table></div>
+  <div id="s-tools"></div><div id="s-list"></div>
 </section>
 
 <section id="p-users" class="hide">
@@ -457,29 +465,58 @@ function editNote(id){const k=KPIS.find(x=>x.id===id),r=val(id,E.y)||{},mn=r.mno
     try{await writeVal(id,E.y,{note:t,mnote:o});closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
 
 /* ---------- setup (owner only) ---------- */
+const SU={q:'',own:'',none:false,closed:new Set()};
 function renderSetup(){$('s-add').classList.toggle('hide',!isOwner);$('s-cats').classList.toggle('hide',!isOwner);
-  $('s-msg').textContent=isOwner?'ทะเบียน KPI: ชื่อ หน่วย เป้าหมาย วิธีคิดค่าสะสม และแผนกผู้รับผิดชอบ (เฉพาะเจ้าของระบบแก้ไขได้)':'ดูอย่างเดียว — การแก้ไขทะเบียน KPI ทำได้เฉพาะศูนย์ข้อมูลคุณภาพ';
-  let h='<tr><th>รหัส</th><th>หมวด</th><th>ชื่อ KPI</th><th>หน่วย</th><th>เป้าหมาย</th><th>ค่าสะสม</th><th>นับคะแนน</th><th>ผู้รับผิดชอบ</th>'+(isOwner?'<th></th>':'')+'</tr>';
-  KPIS.forEach(k=>{const c=CATS.find(c=>c.id===k.cat);h+=`<tr><td>${esc(k.id)}</td><td>${esc(c?c.name:'')}</td><td>${esc(k.name)}</td><td>${esc(k.unit)}</td><td>${tgt(k)}</td><td>${AGG[k.agg]||''}</td><td>${k.inScore===false?'ไม่นับ':k.inScore===true||k.op!=='none'?'นับ':'–'}</td><td>${esc(k.owner)}</td>`+
-    (isOwner?`<td style="white-space:nowrap"><button class="btn ghost sm" data-edit="${esc(k.id)}">แก้ไข</button> <button class="btn red sm" data-del="${esc(k.id)}">ลบ</button></td>`:'')+'</tr>'});
-  $('s-table').innerHTML=h}
-$('p-setup').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.act==='addkpi')editKpi();else if(t.dataset.act==='cats')editCats();else if(t.dataset.edit)editKpi(t.dataset.edit);else if(t.dataset.del)delKpi(t.dataset.del)});
-function editKpi(id){const k=id?KPIS.find(x=>x.id===id):{id:'',cat:E.cat||(CATS[0]&&CATS[0].id),name:'',unit:'%',op:'>=',target:'',target2:'',agg:'avg',owner:''};
+  $('s-msg').textContent=isOwner?'กดที่แถว KPI เพื่อแก้ไข · กดหัวหมวดเพื่อพับ/กาง':'ดูอย่างเดียว — การแก้ไขทะเบียน KPI ทำได้เฉพาะศูนย์ข้อมูลคุณภาพ';
+  const os=owners(),noOwn=KPIS.filter(k=>!String(k.owner||'').trim()).length;
+  if(SU.own&&!os.includes(SU.own))SU.own='';
+  $('s-tools').innerHTML=`<div class="su-stats"><div><b>${KPIS.length}</b><span>KPI ทั้งหมด</span></div><div><b>${CATS.length}</b><span>หมวด</span></div>
+    <button class="${noOwn?'warn':''} ${SU.none?'on':''}" id="su-none" title="กดเพื่อแสดงเฉพาะ KPI ที่ยังไม่มีผู้รับผิดชอบ"><b>${noOwn}</b><span>ยังไม่ระบุผู้รับผิดชอบ</span></button></div>
+    <div class="su-filter"><input type="search" id="su-q" placeholder="🔎 ค้นหาชื่อ KPI หรือรหัส" value="${esc(SU.q)}">
+    <select id="su-own"><option value="">ทุกแผนก</option>${os.map(o=>`<option ${o===SU.own?'selected':''}>${esc(o)}</option>`).join('')}</select>
+    <button class="btn ghost sm" id="su-exp">กางทั้งหมด</button><button class="btn ghost sm" id="su-col">พับทั้งหมด</button></div>`;
+  drawSetupList()}
+function drawSetupList(){const q=SU.q.toLowerCase(),filt=k=>(!q||(k.name+' '+k.id).toLowerCase().includes(q))&&(!SU.own||k.owner===SU.own)&&(!SU.none||!String(k.owner||'').trim());
+  const any=q||SU.own||SU.none;let h='',shown=0;
+  CATS.forEach(c=>{const l=KPIS.filter(k=>k.cat===c.id),f=l.filter(filt);if(any&&!f.length)return;shown+=f.length;const open=any||!SU.closed.has(c.id);
+    h+=`<div class="su-cat ${open?'open':''}" data-cat="${esc(c.id)}"><div class="su-ch" data-tog="${esc(c.id)}"><span class="su-arrow">▸</span><div><b>${esc(c.name)}</b><small>${esc(c.desc||'')}</small></div><span class="su-cnt">${l.length} KPI</span>${isOwner?`<button class="btn ghost sm" data-addcat="${esc(c.id)}">+ เพิ่ม KPI ในหมวดนี้</button>`:''}</div>`;
+    if(open)h+=`<div class="su-list">${f.length?f.map(k=>{const own=String(k.owner||'').trim(),sc=k.inScore===false?'<span class="su-b off">ไม่นับคะแนน</span>':(k.inScore===true||k.op!=='none')?'<span class="su-b on">นับคะแนน</span>':'<span class="su-b">ไม่มีเป้า</span>';
+      return `<div class="su-row ${isOwner?'click':''}" data-edit="${esc(k.id)}" ${isOwner?'title="กดเพื่อแก้ไข"':''}><div class="su-name"><b>${esc(k.name)}</b><small>${esc(k.id)} · หน่วย ${esc(k.unit||'–')} · ${AGG[k.agg]||''}</small></div>
+      <div class="su-tg"><small>เป้าหมาย</small><b>${tgt(k)}</b></div><div class="su-own">${own?`<span class="su-dept">${esc(own)}</span>`:'<span class="su-dept none">ยังไม่ระบุผู้รับผิดชอบ</span>'}</div><div>${sc}</div>${isOwner?'<div class="su-ed">แก้ไข ›</div>':''}</div>`}).join(''):'<div class="mut" style="padding:10px 14px">ยังไม่มี KPI ในหมวดนี้</div>'}</div>`;
+    h+='</div>'});
+  if(!h)h=`<div class="card mut" style="text-align:center">ไม่พบ KPI ที่ตรงกับการค้นหา</div>`;
+  $('s-list').innerHTML=h}
+$('p-setup').addEventListener('input',e=>{if(e.target.id==='su-q'){SU.q=e.target.value;drawSetupList()}});
+$('p-setup').addEventListener('change',e=>{if(e.target.id==='su-own'){SU.own=e.target.value;drawSetupList()}});
+$('p-setup').addEventListener('click',e=>{const t=e.target.closest('button,[data-edit],[data-tog]');if(!t)return;
+  if(t.dataset.act==='addkpi')editKpi();else if(t.dataset.act==='cats')editCats();
+  else if(t.dataset.addcat)editKpi(null,t.dataset.addcat);
+  else if(t.id==='su-none'){SU.none=!SU.none;renderSetup()}
+  else if(t.id==='su-exp'){SU.closed.clear();drawSetupList()}else if(t.id==='su-col'){CATS.forEach(c=>SU.closed.add(c.id));drawSetupList()}
+  else if(t.dataset.edit){if(isOwner)editKpi(t.dataset.edit)}
+  else if(t.dataset.tog){const id=t.dataset.tog;SU.closed.has(id)?SU.closed.delete(id):SU.closed.add(id);drawSetupList()}});
+const AGG_HELP={avg:'เฉลี่ยทุกเดือน เหมาะกับอัตรา % รายเดือน เช่น ความพึงพอใจ',sum:'บวกรวมทุกเดือน เหมาะกับจำนวนครั้ง/เรื่อง เช่น อุบัติการณ์',last:'ใช้ผลครั้งล่าสุด เหมาะกับผลตรวจเป็นรอบ เช่น Internal Audit',passrate:'นับ % ของเดือนที่ผ่านเกณฑ์ เหมาะกับค่ามาตรฐาน เช่น น้ำทิ้ง'};
+function editKpi(id,cat){const k=id?KPIS.find(x=>x.id===id):{id:'',cat:cat||E.cat||(CATS[0]&&CATS[0].id),name:'',unit:'%',op:'>=',target:'',target2:'',agg:'avg',owner:''};
   const o=(obj,v)=>Object.entries(obj).map(([a,b])=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`).join('');
-  openModal(`<h2>${id?'แก้ไข':'เพิ่ม'} KPI</h2><div class="form" style="margin-top:12px">
-  <label for="f-cat">หมวด</label><select id="f-cat">${CATS.map(c=>`<option value="${esc(c.id)}" ${c.id===k.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-  <label for="f-name">ชื่อ KPI</label><input type="text" id="f-name" value="${esc(k.name)}">
-  <label for="f-unit">หน่วย</label><input type="text" id="f-unit" value="${esc(k.unit)}" placeholder="% / ครั้ง / ราย / เท่า">
-  <label for="f-op">เงื่อนไขเป้าหมาย</label><select id="f-op">${o(OPS,k.op)}</select>
+  openModal(`<h2>${id?'แก้ไข KPI':'เพิ่ม KPI ใหม่'}</h2>${id?`<div class="desc">รหัส ${esc(id)}</div>`:''}
+  <div class="su-sec"><h3>1. ข้อมูลพื้นฐาน</h3><div class="form">
+  <label for="f-name">ชื่อ KPI</label><input type="text" id="f-name" value="${esc(k.name)}" placeholder="เช่น ความพึงพอใจผู้ป่วยนอก">
+  <label for="f-cat">อยู่ในหมวด</label><select id="f-cat">${CATS.map(c=>`<option value="${esc(c.id)}" ${c.id===k.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <label for="f-owner">แผนกผู้รับผิดชอบ</label><div><input type="text" id="f-owner" list="f-owners" value="${esc(k.owner)}" placeholder="พิมพ์หรือเลือกชื่อแผนก"><datalist id="f-owners">${owners().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="mut" style="font-size:12.5px">แผนกนี้จะกรอกผล KPI นี้ได้ (ชื่อต้องตรงกับแผนกของผู้ใช้)</div></div>
+  <label for="f-unit">หน่วย</label><input type="text" id="f-unit" value="${esc(k.unit)}" placeholder="% / ครั้ง / ราย / เท่า"></div></div>
+  <div class="su-sec"><h3>2. เป้าหมาย</h3><div class="form">
+  <label for="f-op">เงื่อนไข</label><select id="f-op">${o(OPS,k.op)}</select>
   <label for="f-t">ค่าเป้าหมาย</label><div><input type="number" step="any" id="f-t" value="${esc(k.target??'')}" style="width:130px"> <span id="f-t2w">ถึง <input type="number" step="any" id="f-t2" value="${esc(k.target2??'')}" style="width:130px"></span></div>
-  <label for="f-agg">วิธีคิดค่าสะสม</label><select id="f-agg">${o(AGG,k.agg)}</select>
-  <label for="f-sc">นับรวมคะแนนภาพรวม</label><select id="f-sc"><option value="">อัตโนมัติ (นับเมื่อมีเป้าหมาย)</option><option value="1" ${k.inScore===true?'selected':''}>นับรวม</option><option value="0" ${k.inScore===false?'selected':''}>ไม่นับรวม</option></select>
-  <label for="f-owner">แผนกผู้รับผิดชอบ</label><input type="text" id="f-owner" list="f-owners" value="${esc(k.owner)}"><datalist id="f-owners">${owners().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-  </div><p class="mut">ค่าเฉลี่ย = อัตรา % รายเดือน · ผลรวม = จำนวนครั้ง/เรื่องสะสม · ค่าล่าสุด = ผลตรวจรายรอบ · % เดือนที่ผ่าน = ค่ามาตรฐานรายเดือน เช่น น้ำทิ้ง</p>
-  <div class="right"><button class="btn ghost" id="f-c">ยกเลิก</button><button class="btn" id="f-s">บันทึก</button></div>`);
-  const sync=()=>$('f-t2w').style.display=$('f-op').value==='range'?'':'none';$('f-op').onchange=sync;sync();
-  $('f-c').onclick=closeModal;$('f-s').onclick=()=>saveKpi(id)}
+  <span></span><div class="su-prev" id="f-prev"></div></div></div>
+  <div class="su-sec"><h3>3. วิธีคิดผลสะสม</h3><div class="form">
+  <label for="f-agg">คิดผลสะสมแบบ</label><div><select id="f-agg">${o(AGG,k.agg)}</select><div class="mut" id="f-aggh" style="font-size:12.5px;margin-top:4px"></div></div>
+  <label for="f-sc">นับรวมคะแนนภาพรวม</label><select id="f-sc"><option value="">อัตโนมัติ (นับเมื่อมีเป้าหมาย)</option><option value="1" ${k.inScore===true?'selected':''}>นับรวม</option><option value="0" ${k.inScore===false?'selected':''}>ไม่นับรวม</option></select></div></div>
+  <div class="right" style="justify-content:space-between">${id?'<button class="btn ghost sm su-del" id="f-d">ลบ KPI นี้</button>':'<span></span>'}<span style="display:flex;gap:8px"><button class="btn ghost" id="f-c">ยกเลิก</button><button class="btn" id="f-s">บันทึก</button></span></div>`);
+  const sync=()=>{const op=$('f-op').value,u=$('f-unit').value.trim(),t=$('f-t').value,t2=$('f-t2').value;$('f-t2w').style.display=op==='range'?'':'none';$('f-t').disabled=op==='none';
+    $('f-prev').textContent=op==='none'?'ไม่มีเป้าหมาย: แสดงผลอย่างเดียว ไม่ตัดสินผ่าน/ไม่ผ่าน':t===''?'กรอกค่าเป้าหมาย':op==='range'?`ผ่านเมื่อผลอยู่ระหว่าง ${t} ถึง ${t2||'?'} ${u}`:`ผ่านเมื่อผล ${OPS[op]} ${t} ${u}`;
+    $('f-aggh').textContent=AGG_HELP[$('f-agg').value]||''};
+  ['f-op','f-t','f-t2','f-unit','f-agg'].forEach(x=>$(x).addEventListener('input',sync));$('f-op').onchange=sync;$('f-agg').onchange=sync;sync();
+  $('f-c').onclick=closeModal;$('f-s').onclick=()=>saveKpi(id);if(id)$('f-d').onclick=()=>delKpi(id)}
 async function saveKpi(id){const g=x=>$(x).value.trim();if(!g('f-name'))return toast('กรุณาใส่ชื่อ KPI');
   const op=g('f-op');if(op!=='none'&&g('f-t')==='')return toast('กรุณาใส่ค่าเป้าหมาย');
   const num=x=>g(x)===''?null:+g(x);
@@ -496,7 +533,7 @@ function editCats(){openModal(`<h2>แก้ไขหมวด</h2><table id="ca
   $('c-add').onclick=()=>$('cat-t').insertAdjacentHTML('beforeend','<tr data-id=""><td><input type="text" style="width:100%" placeholder="ชื่อหมวด"></td><td><input type="text" style="width:100%" placeholder="คำอธิบาย"></td></tr>');
   $('c-s').onclick=async()=>{const rows=[...$('cat-t').rows];try{for(let i=0;i<rows.length;i++){const r=rows[i],ins=r.querySelectorAll('input'),name=ins[0].value.trim();if(!name)continue;
       const id=r.dataset.id||('c'+String(Date.now()).slice(-6)+i);const old=CATS.find(c=>c.id===id);
-      if(!old||old.name!==name||old.desc!==ins[1].value.trim()||old.n!==i+1)await db.doc('cats/'+id).set({n:i+1,name,desc:ins[1].value.trim()})}
+      if(!old||old.name!==name||old.desc!==ins[1].value.trim()||old.n!==i+1){const d={...(old||{}),n:i+1,name,desc:ins[1].value.trim()};delete d.id;await db.doc('cats/'+id).set(d)}}
     closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
 
 /* ---------- export / import ---------- */
