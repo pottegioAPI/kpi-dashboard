@@ -128,15 +128,15 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
 .bd-c{background:#fff;border:1px solid #d7dcea;border-radius:8px;padding:8px 10px;overflow:hidden;display:flex;flex-direction:column}
 .bd-ch{display:flex;gap:8px;align-items:center;margin-bottom:5px}
 .bd-ch svg{flex:none}
-.bd-ch h4{margin:0;font-size:14.5px;font-weight:800;color:#16266B;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd-ch>div{min-width:0;padding-right:22px}.bd-ch small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd.fit2 .bd-c>table tr.k td{padding-top:0;padding-bottom:0;font-size:10.5px;line-height:1.05}.bd.fit2 .bd-c th{padding:1px 6px;font-size:10px}.bd.fit2 .bd-ch{margin-bottom:2px}.bd.fit2 .bd-ch small{display:none}.bd.fit2 .bd-mini svg{max-height:40px}.bd-c.mid>table tr.k td{height:26px;padding-top:1px;padding-bottom:1px}.bd-c.mid .r{white-space:nowrap}.bd-c.mid .r small{display:inline;margin-left:5px;font-size:9.5px}.bd-c.cmp>table tr.k td{height:auto;padding-top:1px;padding-bottom:1px;line-height:1.1;font-size:11.5px}.bd-c.cmp .r{white-space:nowrap}.bd-c.cmp .r small{display:inline;margin-left:4px;font-size:9px}.bd-c.cmp th{padding:2px 6px}.bd-exp .bd-warn{animation:none!important;box-shadow:none!important}
+.bd-ch h4{margin:0;font-size:14.5px;font-weight:800;color:#16266B;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd-ch>div{min-width:0;padding-right:22px}.bd-ch small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd.fit2 .bd-c>table tr.k td{padding-top:0;padding-bottom:0;font-size:10.5px;line-height:1.05}.bd.fit2 .bd-c th{padding:1px 6px;font-size:10px}.bd.fit2 .bd-ch{margin-bottom:2px}.bd.fit2 .bd-ch small{display:none}.bd.fit2 .bd-mini svg{max-height:40px}.bd-c.mid>table tr.k td{height:26px;padding-top:1px;padding-bottom:1px}.bd-c.mid .rx small{display:inline;margin-left:5px;font-size:9.5px}.bd-c.cmp>table tr.k td{height:auto;padding-top:1px;padding-bottom:1px;line-height:1.1;font-size:11.5px}.bd-c.cmp .rx small{display:inline;margin-left:4px;font-size:9px}.bd-c.cmp th{padding:2px 6px}.bd-exp .bd-warn{animation:none!important;box-shadow:none!important}
 .bd-ch small{display:block;font-size:10.5px;color:#6b7280;font-weight:400}
 .bd table{border-collapse:collapse;width:100%}
 .bd th{background:#e3e8f6;color:#16266B;font-size:11px;font-weight:700;padding:4px 6px;text-align:left;border:0}
 .bd td{padding:3px 6px;border-bottom:1px solid #e6e9f2;font-size:12px;vertical-align:middle;background:transparent}
 .bd th.c,.bd td.c{text-align:center}
 .bd tr.k{cursor:pointer}.bd tr.k:hover td{background:#f1f5ff}
-.bd .r{text-align:center;font-weight:800;font-size:14px;line-height:1.1}
-.bd .r small{display:block;font-size:9.5px;font-weight:600;color:#6b7280;line-height:1.1;white-space:nowrap}.bd-c>table tr.k td{line-height:1.15;padding-top:2px;padding-bottom:2px;height:32px}
+.bd .r{text-align:right;font-weight:800;font-size:14px;line-height:1.1;white-space:nowrap;padding-right:1px}.bd td.rx{text-align:left;white-space:nowrap;width:1%;padding-left:3px;font-size:12px;line-height:1.1}
+.bd .rx small{display:block;font-size:9.5px;font-weight:600;color:#6b7280;line-height:1.1;white-space:nowrap}.bd-c>table tr.k td{line-height:1.15;padding-top:2px;padding-bottom:2px;height:32px}
 .bd .ok{color:#16a34a}.bd .bad{color:#dc2626}.bd .inf{color:#16266B}.bd .na{color:#9ca3af}
 .bd-score{grid-area:s;text-align:center}
 .bd-score h4{text-align:left}
@@ -724,12 +724,12 @@ function mainSub(k,r,y,u){let main=fmt(r.v,r.pr?'%':k.unit),sub='';
   else if(r.manual)sub='ค่าสะสม';else if(r.month!=null)sub='ล่าสุด '+MONTHS[r.month];
   return[main,sub]}
 function resCell(k,r,y,u){const cl={ok:'ok',bad:'bad',info:'inf',na:'na'}[r.st],[main,sub]=mainSub(k,r,y,u);
-  return `<td class="r ${cl}">${esc(main)}${trendHtml(k,y,u)}<small>${sub?esc(sub):'&nbsp;'}</small></td>`}
+  return `<td class="r ${cl}">${esc(main)}</td><td class="rx">${trendHtml(k,y,u)}<small>${sub?esc(sub):'&nbsp;'}</small></td>`}
 function bdCard(c,i,y,u,area){const l=KPIS.filter(k=>k.cat===c.id);const hd=`<div class="bd-ch">${ico(i)}<div><h4>${esc(c.name)}</h4><small>${esc(c.desc)}</small></div></div>`;
   if(c.layout==='monthly'&&l.length)return `<div class="bd-c" style="grid-area:${area}">${hd}${bdFin(l,y,u)}</div>`;
-  return `<div class="bd-c" style="grid-area:${area}">${hd}<table><tr><th>KPI</th><th class="c">เป้าหมาย</th><th class="c">ผลลัพธ์ (ม.ค.-${MONTHS[u]})</th></tr>`+
+  return `<div class="bd-c" style="grid-area:${area}">${hd}<table><tr><th>KPI</th><th class="c">เป้าหมาย</th><th class="c" colspan="2">ผลลัพธ์ (ม.ค.-${MONTHS[u]})</th></tr>`+
    l.map(k=>{const r0=status(k,y,u),r=k.agg==='last'&&r0.st==='na'?status(k,y,11):r0;return `<tr class="k" data-kpi="${esc(k.id)}" title="คลิกเพื่อดูแนวโน้มรายเดือน"><td>${warnHtml(k,y,u)}${esc(k.name)}</td><td class="c">${tgt(k)}</td>${resCell(k,r,y,u)}</tr>`}).join('')+
-   (l.length?'':'<tr><td colspan="3" class="na">ยังไม่มี KPI</td></tr>')+'</table>'+l.filter(k=>/labor/i.test(k.name)).map(k=>bdMini(k,y,u)).join('')+'</div>'}
+   (l.length?'':'<tr><td colspan="4" class="na">ยังไม่มี KPI</td></tr>')+'</table>'+l.filter(k=>/labor/i.test(k.name)).map(k=>bdMini(k,y,u)).join('')+'</div>'}
 function bdMini(k,y,u,H=50){const m=months(k.id,y).slice(0,u+1),W=330,P=22,t=k.op!=='none'?+k.target:null,nums=m.filter(v=>v!=null);if(!nums.length)return'';
   let lo=Math.min(...nums,t??Infinity),hi=Math.max(...nums,t??-Infinity);const pd=(hi-lo)*.25||1;lo-=pd;hi+=pd;
   const X=i=>P+i*(W-P-10)/Math.max(u,1),Y=v=>H-14-(v-lo)/(hi-lo)*(H-26);
