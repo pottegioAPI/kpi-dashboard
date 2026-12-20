@@ -748,7 +748,7 @@ function focusCard(card){const f=$('x-focus'),wr=$('x-wrap');f.querySelectorAll(
 /* ตัวเลขวิ่งแบบเลขไมล์ เมื่อกดเต็มจอ / กดขยายการ์ด */
 function runOdo(root){if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const tok=root._odo=(root._odo||0)+1,items=[],D=1400,re=/^(\s*)(-?\d[\d,]*(?:\.\d+)?)(\D*)$/;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
-  while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('.bd-ch,.bd-zoom,.bd-leg'))continue;const t=n._odoT||n.nodeValue,m=t.match(re);if(!m)continue;
+  while(n=w.nextNode()){const p=n.parentElement;if(!p||!p.closest('.bd-gw svg'))continue;const t=n._odoT||n.nodeValue,m=t.match(re);if(!m)continue;
     const num=+m[2].replace(/,/g,'');if(!isFinite(num)||num===0)continue;n._odoT=t;const dec=(m[2].split('.')[1]||'').length;items.push({n,t,num,dec,com:m[2].includes(','),a:m[1],b:m[3]})}
   const nd=[...root.querySelectorAll('.bd-needle')].map(c=>({c,v:+c.dataset.gv}));
   const t0=performance.now();
