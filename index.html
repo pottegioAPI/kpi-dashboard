@@ -271,7 +271,8 @@ let D={y:+LS.get('kpi.y')||2569,m:null},E={y:+LS.get('kpi.y')||2569,cat:null,own
 let unsubVals=null,valsYear=null;
 
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600)}
-function openModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function openModal(h){const m=$('modal'),host=document.fullscreenElement||document.body;if(m.parentNode!==host)host.appendChild(m);$('mbox').innerHTML=h;m.classList.add('on')}
+document.addEventListener('fullscreenchange',()=>{const m=$('modal');if(!document.fullscreenElement&&m.parentNode!==document.body)document.body.appendChild(m)});
 function closeModal(){$('modal').classList.remove('on')}
 function ask(msg,okText){return new Promise(r=>{openModal(`<div style="white-space:pre-wrap">${esc(msg)}</div><div class="right"><button class="btn ghost" id="q-no">ยกเลิก</button><button class="btn red" id="q-yes">${esc(okText||'ยืนยัน')}</button></div>`);
   $('q-no').onclick=()=>{closeModal();r(false)};$('q-yes').onclick=()=>{closeModal();r(true)}})}
@@ -564,14 +565,13 @@ const xro=new ResizeObserver(()=>{if(page==='exec')fitBoard()});xro.observe($('x
 document.addEventListener('fullscreenchange',fitBoard);
 $('x-year').onchange=e=>setYear(+e.target.value);$('x-month').onchange=e=>{D.m=+e.target.value;D.picked=true;renderExec()};
 $('x-full').onclick=()=>{const w=$('x-wrap');(document.fullscreenElement?document.exitFullscreen():w.requestFullscreen()).catch(()=>toast('เบราว์เซอร์ไม่อนุญาตโหมดเต็มจอ ลองกด F11'))};
-$('x-board').addEventListener('click',e=>{const r=e.target.closest('[data-kpi]');if(r){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});kpiDetail(r.dataset.kpi);return}
+$('x-board').addEventListener('click',e=>{const r=e.target.closest('[data-kpi]');if(r){kpiDetail(r.dataset.kpi);return}
   if(e.target.closest('#x-gauge'))scoreDetail()});
 $('x-board').addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]'),tip=$('x-tip');if(!t){tip.style.display='none';return}
   const wr=$('x-wrap').getBoundingClientRect();tip.textContent=t.dataset.tip;tip.style.display='block';
   tip.style.left=Math.min(e.clientX-wr.left+12,wr.width-200)+'px';tip.style.top=(e.clientY-wr.top+14)+'px'});
 $('x-board').addEventListener('mouseleave',()=>$('x-tip').style.display='none');
 function scoreDetail(){const y=D.y,u=D.m,ov=overall(y,u);
-  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   openModal(`<h2>ที่มาของคะแนนภาพรวม ${ov.score.toFixed(2)}%</h2><div class="desc">เฉลี่ยจาก ${ov.items.length} ตัวชี้วัด (ม.ค.-${MONTHS[u]} ${y}) · KPI หน่วย % ใช้ค่าจริง (สูงสุด 100) · KPI อื่น ผ่าน = 100 ไม่ผ่าน = 0 · กำหนด KPI ที่นับรวมได้ที่ "ทะเบียน KPI"</div>
    <div class="scroll"><table><tr><th>KPI</th><th>ผลลัพธ์</th><th class="num">คะแนนที่ใช้</th></tr>${ov.items.slice().sort((a,b)=>a.s-b.s).map(o=>`<tr><td>${esc(o.k.name)}</td><td>${esc(fmt(o.r.v,o.r.pr?'%':o.k.unit))} ${pill(o.r.st)}</td><td class="num">${o.s.toFixed(2)}</td></tr>`).join('')}</table></div>
    <div class="right"><button class="btn" id="sd-c">ปิด</button></div>`);$('sd-c').onclick=closeModal}
