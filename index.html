@@ -664,7 +664,7 @@ function bdGauge(v){const C=[[0,50,'#e5483b'],[50,70,'#f4a21d'],[70,90,'#a8c83a'
   let s=`<svg viewBox="0 0 220 118" width="192">`;
   C.forEach(([a,b,c])=>{const[x1,y1]=pt(a,R),[x2,y2]=pt(b,R);s+=`<path data-tip="${a}-${b}%" d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="34"/>`});
   const[mx,my]=pt(Math.min(100,v),R);
-  return s+`<circle cx="${mx}" cy="${my}" r="9" fill="#1f2433" stroke="#fff" stroke-width="3"/><rect x="62" y="70" width="96" height="40" fill="#fff59d" rx="3"/><text x="110" y="104" text-anchor="middle" font-size="40" font-weight="800" fill="#16266B">${Math.round(v)}<tspan font-size="24">%</tspan></text></svg>`}
+  return s+`<circle class="bd-needle" data-gv="${Math.min(100,v)}" cx="${mx}" cy="${my}" r="9" fill="#1f2433" stroke="#fff" stroke-width="3"/><rect x="62" y="70" width="96" height="40" fill="#fff59d" rx="3"/><text x="110" y="104" text-anchor="middle" font-size="40" font-weight="800" fill="#16266B">${Math.round(v)}<tspan font-size="24">%</tspan></text></svg>`}
 function mainSub(k,r,y,u){let main=fmt(r.v,r.pr?'%':k.unit),sub='';
   if(r.pr){const m=months(k.id,y).slice(0,u+1),bad=m.map((v,i)=>({v,i})).filter(o=>o.v!=null&&pass(k,o.v)===false);
     const cnt=['ราย','ครั้ง','เรื่อง'].includes(k.unit);
@@ -744,7 +744,19 @@ $('x-board').addEventListener('mouseleave',()=>$('x-tip').style.display='none');
 function focusCard(card){const f=$('x-focus'),wr=$('x-wrap');f.querySelectorAll('.bd-fz').forEach(x=>x.remove());
   const cw=card.offsetWidth,ch=card.offsetHeight,cl=card.cloneNode(true);cl.removeAttribute('style');cl.style.width=cw+'px';cl.style.height=ch+'px';cl.querySelectorAll('[id]').forEach(x=>{x.dataset.fid=x.id;x.removeAttribute('id')});
   const z=document.createElement('div');z.className='bd bd-fz';z.appendChild(cl);f.appendChild(z);f.classList.add('on');
-  const W=wr.clientWidth,H=wr.clientHeight,sc=Math.min(W*.94/cw,(H-60)*.94/ch);z.style.transform=`scale(${sc})`;z.style.left=((W-cw*sc)/2)+'px';z.style.top=(30+(H-30-ch*sc)/2)+'px';$('x-tip').style.display='none'}
+  const W=wr.clientWidth,H=wr.clientHeight,sc=Math.min(W*.94/cw,(H-60)*.94/ch);z.style.transform=`scale(${sc})`;z.style.left=((W-cw*sc)/2)+'px';z.style.top=(30+(H-30-ch*sc)/2)+'px';$('x-tip').style.display='none';runOdo(z)}
+/* ตัวเลขวิ่งแบบเลขไมล์ เมื่อกดเต็มจอ / กดขยายการ์ด */
+function runOdo(root){if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const tok=root._odo=(root._odo||0)+1,items=[],D=1400,re=/^(\s*)(-?\d[\d,]*(?:\.\d+)?)(\D*)$/;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('.bd-ch,.bd-zoom,.bd-leg'))continue;const t=n._odoT||n.nodeValue,m=t.match(re);if(!m)continue;
+    const num=+m[2].replace(/,/g,'');if(!isFinite(num)||num===0)continue;n._odoT=t;const dec=(m[2].split('.')[1]||'').length;items.push({n,t,num,dec,com:m[2].includes(','),a:m[1],b:m[3]})}
+  const nd=[...root.querySelectorAll('.bd-needle')].map(c=>({c,v:+c.dataset.gv}));
+  const t0=performance.now();
+  const step=now=>{if(root._odo!==tok)return;const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);
+    items.forEach(o=>{if(k>=1){o.n.nodeValue=o.t;return}const v=o.num*e;let s=v.toFixed(o.dec);if(o.com){const[i,d]=s.split('.');s=(+i).toLocaleString('en-US')+(d?'.'+d:'')}o.n.nodeValue=o.a+s+o.b});
+    nd.forEach(o=>{const p=o.v*e,a=Math.PI*(1-p/100);o.c.setAttribute('cx',110+88*Math.cos(a));o.c.setAttribute('cy',104-88*Math.sin(a))});
+    if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement===$('x-wrap'))setTimeout(()=>runOdo($('x-board')),250)});
 function closeFocus(){$('x-focus').classList.remove('on');$('x-focus').querySelectorAll('.bd-fz').forEach(x=>x.remove())}
 $('x-focus').addEventListener('click',e=>{if(e.target.id==='x-fclose'||e.target.id==='x-focus'){closeFocus();return}
   const r=e.target.closest('[data-kpi]');if(r){kpiDetail(r.dataset.kpi);return}if(e.target.closest('[data-fid="x-gauge"]'))scoreDetail()});
