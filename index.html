@@ -563,15 +563,18 @@ function bdCard(c,i,y,u,area){const l=KPIS.filter(k=>k.cat===c.id);const hd=`<di
   return `<div class="bd-c" style="grid-area:${area}">${hd}<table><tr><th>KPI</th><th class="c">เป้าหมาย</th><th class="c">ผลลัพธ์ (ม.ค.-${MONTHS[u]})</th></tr>`+
    l.map(k=>{const r0=status(k,y,u),r=k.agg==='last'&&r0.st==='na'?status(k,y,11):r0;return `<tr class="k" data-kpi="${esc(k.id)}" title="คลิกเพื่อดูแนวโน้มรายเดือน"><td>${esc(k.name)}</td><td class="c">${tgt(k)}</td>${resCell(k,r,y,u)}</tr>`}).join('')+
    (l.length?'':'<tr><td colspan="3" class="na">ยังไม่มี KPI</td></tr>')+'</table></div>'}
-function bdFin(l,y,u){const k0=l[0],m=months(k0.id,y).slice(0,u+1),W=330,H=172,P=26;const nums=m.filter(v=>v!=null),t=k0.op!=='none'?+k0.target:null;
-  let lo=Math.min(...nums,t??Infinity),hi=Math.max(...nums,t??-Infinity);if(!isFinite(lo)){lo=0;hi=1}const pd=(hi-lo)*.2||1;lo=Math.max(0,lo-pd);hi+=pd;
+function bdFin(l,y,u){const k0=l[0],k1=l.find(k=>/labor/i.test(k.name))||null,W=330,H=172,P=26;
+  const S=[{k:k0,c:'#3b6fd8',dy:-8}].concat(k1?[{k:k1,c:'#ea7a14',dy:0}]:[]);S.forEach(o=>{o.m=months(o.k.id,y).slice(0,u+1);o.t=o.k.op!=='none'?+o.k.target:null});
+  const all=S.flatMap(o=>o.m.filter(v=>v!=null).concat(o.t!=null?[o.t]:[]));
+  let lo=Math.min(...all),hi=Math.max(...all);if(!isFinite(lo)){lo=0;hi=1}const pd=(hi-lo)*.2||1;lo=Math.max(0,lo-pd);hi+=pd;
   const X=i=>P+i*(W-P-10)/Math.max(u,1),Y=v=>H-22-(v-lo)/(hi-lo)*(H-40);
-  let s=`<div><div style="font-weight:800;font-size:12px;color:#16266B">${esc(k0.name)}${t!=null?` (Target ${OPS[k0.op]} ${t})`:''}</div><svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  const short=k=>/labor/i.test(k.name)?'Labor Cost':k.name;
+  let s=`<div><div style="font-weight:800;font-size:11.5px;color:#16266B;white-space:nowrap;overflow:hidden">${S.map(o=>`<span style="color:${o.c}">●</span> ${esc(short(o.k))}${o.t!=null?` (${OPS[o.k.op]} ${o.t})`:''}`).join(' &nbsp;')}</div><svg viewBox="0 0 ${W} ${H}" width="100%">`;
   for(let g=0;g<=3;g++){const v=lo+(hi-lo)*g/3;s+=`<line x1="${P}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e7eb"/><text x="${P-4}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#6b7280">${Math.round(v)}</text>`}
-  if(t!=null)s+=`<line x1="${P}" x2="${W-6}" y1="${Y(t)}" y2="${Y(t)}" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="1.5"/>`;
-  s+=`<polyline fill="none" stroke="#3b6fd8" stroke-width="2.2" points="${m.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
-  m.forEach((v,i)=>{s+=`<text x="${X(i)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#374151">${MONTHS[i]}</text>`;
-    if(v!=null){const ok=pass(k0,v);s+=`<circle data-tip="${esc(k0.name)} ${MONTHS[i]} ${y}\n${+v.toFixed(2)} ${esc(k0.unit)}${ok==null?'':ok?' · ผ่านเป้า':' · ต่ำกว่าเป้า'}" cx="${X(i)}" cy="${Y(v)}" r="5" fill="${ok===false?'#dc2626':'#3b6fd8'}" stroke="#fff" stroke-width="1.5" style="cursor:pointer"/><text x="${X(i)}" y="${Y(v)-8}" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2433">${+v.toFixed(1)}</text>`}});
+  S.forEach(o=>{if(o.t!=null)s+=`<line x1="${P}" x2="${W-6}" y1="${Y(o.t)}" y2="${Y(o.t)}" stroke="${o.c}" stroke-dasharray="5 4" stroke-width="1.3" opacity=".8"/>`});
+  S[0].m.forEach((v,i)=>s+=`<text x="${X(i)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#374151">${MONTHS[i]}</text>`);
+  S.forEach(o=>{s+=`<polyline fill="none" stroke="${o.c}" stroke-width="2.2" points="${o.m.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
+    o.m.forEach((v,i)=>{if(v==null)return;const ok=pass(o.k,v);s+=`<circle data-kpi="${esc(o.k.id)}" data-tip="${esc(o.k.name)} ${MONTHS[i]} ${y}\n${+v.toFixed(2)} ${esc(o.k.unit)}${ok==null?'':ok?' · ผ่านเป้า':' · ไม่ผ่านเป้า'}" cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${ok===false?'#dc2626':o.c}" stroke="${o.c}" stroke-width="1.5" style="cursor:pointer"/>`+(o.dy?`<text x="${X(i)}" y="${Y(v)+o.dy}" font-size="8.5" font-weight="700" text-anchor="middle" fill="${o.c}">${+v.toFixed(1)}</text>`:'')})});
   s+='</svg></div>';
   const rest=l.slice(1);let tb=`<div style="overflow:hidden"><table><tr><th>KPI</th><th>เป้า</th>${MONTHS.slice(0,u+1).map(x=>`<th>${x}</th>`).join('')}<th>สะสม</th></tr>`;
   rest.forEach(k=>{const mm=months(k.id,y).slice(0,u+1),st=status(k,y,u);tb+=`<tr class="k" data-kpi="${esc(k.id)}"><td>${esc(k.name)}</td><td>${tgt(k)}</td>`+
