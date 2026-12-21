@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HOSPITAL PERFORMANCE</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16266B">
+<meta name="apple-mobile-web-app-title" content="HOSPITAL PERFORMANCE">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="x-claude-search" content="ระบบบันทึกและแสดงผลตัวชี้วัด KPI ของโรงพยาบาลแบบออนไลน์ แต่ละแผนกกรอกผลรายเดือนในตาราง ระบบเทียบเป้าหมาย คำนวณค่าสะสมและคะแนนภาพรวมอัตโนมัติ พร้อมหน้านำเสนอผู้บริหารแบบสไลด์ 16:9 หน้าเดียว 10 หมวด มาตรวัดคะแนนภาพรวม กราฟแนวโน้ม และ Top Management Attention. A KPI tracker and scorecard with monthly data entry grid and executive dashboard.">
@@ -639,7 +646,7 @@ function editKpi(id,cat){const k=id?KPIS.find(x=>x.id===id):{id:'',cat:cat||E.ca
     $('f-aggh').textContent=AGG_HELP[$('f-agg').value]||''};
   ['f-op','f-t','f-t2','f-unit','f-agg'].forEach(x=>$(x).addEventListener('input',sync));$('f-op').onchange=sync;$('f-agg').onchange=sync;sync();
   $('f-c').onclick=closeModal;$('f-s').onclick=()=>saveKpi(id);if(id)$('f-d').onclick=()=>delKpi(id)}
-async function saveKpi(id){const g=x=>$(x).value.trim();if(!g('f-name'))return toast('กรุณาใส่ชื่อ KPI');
+async function saveKpi(id){const g=x=>$(x).value.trim();if(!g('f-name'))return toast('กรุณาใส่ชื่อ KPI');if(piiCheck(g('f-name')+' '+($('f-owner')?g('f-owner'):'')))return tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');
   const op=g('f-op');if(op!=='none'&&g('f-t')==='')return toast('กรุณาใส่ค่าเป้าหมาย');
   const num=x=>g(x)===''?null:+g(x);
   const obj={cat:g('f-cat'),name:g('f-name'),unit:g('f-unit'),op,target:num('f-t'),target2:num('f-t2'),agg:g('f-agg'),owner:g('f-owner'),inScore:g('f-sc')===''?null:g('f-sc')==='1'};
@@ -653,7 +660,7 @@ function editCats(){openModal(`<h2>แก้ไขหมวด</h2><table id="ca
   <div class="right" style="justify-content:space-between"><button class="btn ghost" id="c-add">+ เพิ่มหมวด</button><span><button class="btn ghost" id="c-c">ยกเลิก</button> <button class="btn" id="c-s">บันทึก</button></span></div>`);
   $('c-c').onclick=closeModal;
   $('c-add').onclick=()=>$('cat-t').insertAdjacentHTML('beforeend','<tr data-id=""><td><input type="text" style="width:100%" placeholder="ชื่อหมวด"></td><td><input type="text" style="width:100%" placeholder="คำอธิบาย"></td></tr>');
-  $('c-s').onclick=async()=>{const rows=[...$('cat-t').rows];try{for(let i=0;i<rows.length;i++){const r=rows[i],ins=r.querySelectorAll('input'),name=ins[0].value.trim();if(!name)continue;
+  $('c-s').onclick=async()=>{const rows=[...$('cat-t').rows];if(rows.some(r=>piiCheck([...r.querySelectorAll('input')].map(i=>i.value).join(' '))))return tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');try{for(let i=0;i<rows.length;i++){const r=rows[i],ins=r.querySelectorAll('input'),name=ins[0].value.trim();if(!name)continue;
       const id=r.dataset.id||('c'+String(Date.now()).slice(-6)+i);const old=CATS.find(c=>c.id===id);
       if(!old||old.name!==name||old.desc!==ins[1].value.trim()||old.n!==i+1){const d={...(old||{}),n:i+1,name,desc:ins[1].value.trim()};delete d.id;await db.doc('cats/'+id).set(d)}}
     closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}}
@@ -837,7 +844,7 @@ $('x-cfg').onclick=()=>{const f=cfg('focus'),a=cfg('audit');
    <div class="right"><button class="btn ghost" id="g-x">ยกเลิก</button><button class="btn" id="g-s">บันทึก</button></div>`);
   $('g-x').onclick=closeModal;$('g-s').onclick=async()=>{const g=i=>$(i).value.trim();
     const d={title1:g('g-t1'),title2:g('g-t2'),hospital:g('g-h'),hospitalEn:g('g-he'),focus:f.map((_,i)=>({t:g('g-f'+i),d:g('g-fd'+i)})),audit:a.map((_,i)=>g('g-a'+i)),commit:g('g-c'),data:g('g-d')};
-    try{await db.doc('cfg/main').set(d);closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}};
+    if(piiCheck(JSON.stringify(d)))return tell('พบข้อความที่อาจเป็นข้อมูลระบุตัวผู้ป่วย (HN/AN/เลขบัตรประชาชน)\nกรุณาลบออกก่อนบันทึก ตามนโยบาย PDPA');try{await db.doc('cfg/main').set(d);closeModal();toast('บันทึกแล้ว')}catch(e){tell(e&&e.code==='pdpa'?'บันทึกไม่ได้: พบข้อความที่อาจเป็นข้อมูลผู้ป่วย (PDPA)':'บันทึกไม่สำเร็จ ('+(e&&e.code||'error')+')')}}};
 
 /* ---------- Supabase adapter (เลียนแบบ API ฐานข้อมูลเดิม เพื่อใช้โค้ดหน้าเว็บชุดเดียวกัน) ---------- */
 const SB_URL='https://ombpqirbfalefhnslkjb.supabase.co',SB_KEY='sb_publishable_AWKjV4zLQSRETB2bANdgNw_tJY6W-RN',DOMAIN='qmr.local';
