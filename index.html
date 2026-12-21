@@ -872,7 +872,7 @@ function docRef(path){const[col,id]=path.split('/');
     delete:async()=>{const{error}=await flt(sb.from(table).delete());if(error)throw errOf(error);refresh(table)}}}
 const SBDB={collection:c=>query(c),doc:docRef};
 let MEMBERS={},myRole=null,myDept=null;
-const SBUSER={isOwner:async()=>myRole==='admin',can:async()=>myRole==='admin'||myRole==='editor',id:async()=>(await sb.auth.getUser()).data.user?.id||null,
+const SBUSER={isOwner:async()=>myRole==='admin'||myRole==='editor',can:async()=>myRole==='admin'||myRole==='editor',id:async()=>(await sb.auth.getUser()).data.user?.id||null,
   profiles:async ids=>{const o={};ids.forEach(i=>o[i]={name:MEMBERS[i]||''});return o}};
 const SBDL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}};
 window.claude={use:async n=>({db:SBDB,user:SBUSER,downloads:SBDL})[n]||null};
