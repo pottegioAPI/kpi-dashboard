@@ -88,6 +88,20 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
 .tabs-cat button.on{background:var(--navy);color:light-dark(#fff,#11131a);border-color:var(--navy)}
 .note{background:var(--badbg);color:var(--bad);border-radius:8px;padding:9px 12px;font-size:14px;margin:10px 0}
 .info{background:var(--soft);border-radius:8px;padding:9px 12px;font-size:14px;margin-bottom:12px}
+/* รายงานผล KPI (PDF A4 แนวนอน) วาดนอกจอแล้วจับภาพทีละหน้า */
+#rp-host{position:fixed;left:-20000px;top:0}
+.rp{width:1123px;height:794px;box-sizing:border-box;background:#fff;color:#151a2d;color-scheme:light;padding:26px 34px 18px;display:flex;flex-direction:column;font-size:13.5px;line-height:1.5}
+.rp-h{display:flex;align-items:center;gap:14px;border-bottom:3px solid #16266B;padding-bottom:10px;margin-bottom:12px}
+.rp-h img{width:46px;height:46px}.rp-h h1{font-size:20px;line-height:1.3;margin:0;color:#16266B}.rp-h div{flex:1}.rp-h small{font-size:12.5px;color:#5f6677}
+.rp-b{flex:1;min-height:0;overflow:hidden}
+.rp-f{display:flex;justify-content:space-between;font-size:11px;color:#5f6677;border-top:1px solid #d9dce6;padding-top:6px;margin-top:8px}
+.rp table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin:0 0 10px}
+.rp th{background:#e8ebf7;color:#16266B;text-align:left;padding:6px 8px;border:1px solid #cfd4e6;font-weight:700}
+.rp td{padding:6px 8px;border:1px solid #d9dce6;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
+.rp tr.g td{background:#f3f4fa;font-weight:700;color:#16266B}.rp .c{text-align:center}
+.rp .ok{color:#15803d;font-weight:700}.rp .bad{color:#c22f1c;font-weight:700}
+.rp-m{margin:6px 0 12px!important}.rp-m th,.rp-m td{text-align:center;padding:5px 2px}
+.rp-i{display:flex;gap:10px;margin-bottom:8px}.rp-i div{flex:1;background:#f3f4fa;border-radius:8px;padding:7px 12px}.rp-i span{display:block;font-size:11.5px;color:#5f6677}.rp-i b{font-size:15px}
 .modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 .modal.on{display:flex}#e-table input::placeholder{color:var(--mut);opacity:1}.modal2{z-index:12}
 .mn-row{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.mn-row textarea{width:100%;margin-top:4px}.mn-h{display:flex;gap:10px;align-items:center}.mn-h .ok{color:var(--ok);font-weight:700}.mn-h .bad{color:var(--bad);font-weight:700}
@@ -237,6 +251,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
     <label>ข้อมูล ณ เดือน <select id="x-month"></select></label>
     <button class="btn" id="x-full">เต็มจอ (นำเสนอ)</button>
     <button class="btn ghost" id="x-pdf" title="ดาวน์โหลด Dashboard เป็นไฟล์ PDF">⬇ PDF</button><button class="btn ghost" id="x-ppt" title="ดาวน์โหลด Dashboard เป็นไฟล์ PowerPoint">⬇ PowerPoint</button>
+    <button class="btn ghost" id="x-rep" title="ดาวน์โหลดผล KPI พร้อมผลวิเคราะห์ ไม่รวมหน้า Dashboard">⬇ ผล KPI รายเดือน (PDF)</button>
     <button class="btn ghost hide" id="x-cfg">แก้ข้อความหัวสไลด์</button>
     <span class="mut">คลิก KPI = ดูกราฟแนวโน้ม · คลิกมาตรวัด = ดูที่มาคะแนน · ชี้จุดบนกราฟ = ดูค่า</span>
   </div>
@@ -274,6 +289,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
   <div class="bar">
     <label>ปี พ.ศ. <select id="e-year"></select></label>
     <label>แผนก/ผู้รับผิดชอบ <select id="e-owner"></select></label>
+    <button class="btn ghost" id="e-rep" title="ดาวน์โหลดผล KPI พร้อมผลวิเคราะห์">⬇ ผล KPI รายเดือน (PDF)</button>
     <span class="mut">พิมพ์ตัวเลขได้เลย (Enter = ไปเดือนถัดไป ครบ ธ.ค. แล้วขึ้น KPI ตัวถัดไป) ช่องที่แก้จะเป็นสีเหลือง แล้วกด <b>💾 บันทึก</b> ด้านล่าง · <b>เดือนที่ไม่มีผลให้ใส่ "-" หรือเว้นว่าง ห้ามใส่ 0</b> (0 = มีผลและผลเป็นศูนย์) · หน่วย % กรอกเป็นตัวเลข เช่น 93.75 · จุดสีส้มมุมช่อง = เดือนนั้นมีผลวิเคราะห์ (ชี้เมาส์เพื่ออ่าน)</span>
   </div>
   <div id="e-ro" class="info hide">คุณมีสิทธิ์ดูอย่างเดียว หากต้องการกรอกข้อมูล ติดต่อศูนย์ข้อมูลคุณภาพเพื่อขอสิทธิ์ผู้แก้ไข</div>
@@ -441,13 +457,11 @@ function spark(k,y,u){const pts=months(k.id,y).slice(0,u+1).map((v,i)=>({v,i})).
   return `<svg width="${W}" height="${H}"><polyline fill="none" stroke="var(--mut)" stroke-width="1.5" points="${pts.map(p=>X(p.i)+','+Y(p.v)).join(' ')}"/><circle cx="${X(l.i)}" cy="${Y(l.v)}" r="3.2" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/></svg>`}
 $('d-cats').addEventListener('click',e=>{const r=e.target.closest('[data-kpi]');if(r)kpiDetail(r.dataset.kpi)});
 $('d-year').onchange=e=>setYear(+e.target.value);$('d-month').onchange=e=>{D.m=+e.target.value;D.picked=true;renderDash()};
-async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)return;const y=D.y,vals=months(id,y),r=val(id,y)||{},W=720,H=250,P=42;
+function kpiChart(k,y,H=250){const vals=months(k.id,y),r=val(k.id,y)||{},W=720,P=42;
   const nums=vals.filter(v=>v!=null),tg=k.op==='none'?[]:[+k.target].concat(k.op==='range'?[+k.target2]:[]);
   let lo=Math.min(...nums,...tg),hi=Math.max(...nums,...tg);if(!isFinite(lo)){lo=0;hi=1}const pad=(hi-lo)*.15||1;lo-=pad;hi+=pad;
   const X=i=>P+i*(W-P*1.5)/11,Y=v=>H-P-(v-lo)/(hi-lo)*(H-P*1.6);
   const mn=r.mnote||{},note=i=>String(mn[i]||'').trim();
-  let lastM=-1;vals.forEach((v,i)=>{if(v!=null||note(i))lastM=i});
-  let cur=selM!=null?selM:(vals[D.m]!=null||note(D.m)?D.m:Math.max(0,lastM));
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" class="kd-chart">`;
   for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4;s+=`<line x1="${P}" x2="${W-P/2}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${+v.toFixed(2)}</text>`}
   tg.forEach(t=>s+=`<line x1="${P}" x2="${W-P/2}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="${W-P/2}" y="${Y(t)-5}" font-size="11" text-anchor="end" fill="var(--bad)">เป้า ${t}</text>`);
@@ -457,7 +471,12 @@ async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)retu
     if(v==null)s+=`<text x="${X(i)}" y="${H-P-8}" font-size="13" text-anchor="middle" fill="var(--mut)">-</text>`;
     if(v!=null){const ok=pass(k,v);s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="11" text-anchor="middle" fill="var(--ink)">${+v.toFixed(2)}</text>`}
     s+=`<rect data-pm="${i}" x="${X(i)-22}" y="${P/2}" width="44" height="${H-P/2}" fill="transparent" style="cursor:pointer"><title>${MONTHS[i]}: คลิกเพื่อดูคำชี้แจงเดือนนี้</title></rect>`});
-  s+='</svg>';const st=status(k,y,11);
+  return s+'</svg>'}
+async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)return;const y=D.y,vals=months(id,y),r=val(id,y)||{};
+  const mn=r.mnote||{},note=i=>String(mn[i]||'').trim();
+  let lastM=-1;vals.forEach((v,i)=>{if(v!=null||note(i))lastM=i});
+  let cur=selM!=null?selM:(vals[D.m]!=null||note(D.m)?D.m:Math.max(0,lastM));
+  const s=kpiChart(k,y),st=status(k,y,11);
   const res=i=>{const v=vals[i],p=pass(k,v);return{v,p,txt:v==null?'ยังไม่มีผล':fmt(v,k.unit),lbl:p===true?'ผ่านเป้า':p===false?'ไม่ผ่านเป้า':v==null?'':'ไม่มีเป้าเทียบ'}};
   const item=i=>{const o=res(i),t=note(i);return `<div class="mn-item ${o.p===false?'bad':o.p===true?'ok':''}" data-gm="${i}" title="คลิกเพื่อดูรายเดือน"><div class="mn-m"><b>${MONTHS[i]}</b><span>${esc(o.txt)}${o.lbl?' · '+o.lbl:''}</span></div><div class="mn-t">${t?esc(t):'<span class="kd-miss">ยังไม่ได้ระบุสาเหตุ / ผลวิเคราะห์</span>'}</div></div>`};
   function overview(){const has=MONTHS.map((_,i)=>i).filter(i=>vals[i]!=null||note(i));
@@ -476,8 +495,8 @@ async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)retu
   openModal(`<h2>${esc(k.name)} (${y})</h2><div class="desc">หน่วย ${esc(k.unit)} · เป้าหมาย ${tgt(k)} · ${AGG[k.agg]||''} = <b>${esc(fmt(st.v,st.pr?'%':k.unit))}</b> ${pill(st.st)}${k.owner?' · ผู้รับผิดชอบ '+esc(k.owner):''}</div>${(()=>{const a=alerts(k,y,D.m);return a.length?`<div class="kd-warn">⚠ เตือน: ${esc(a.join(' · '))}</div>`:''})()}${s}
   <div class="mut" style="font-size:12.5px">วงกลมสีส้ม = เดือนที่มีคำชี้แจง · คลิกที่เดือนบนกราฟเพื่อดูรายละเอียดเดือนนั้น</div><div id="m-by" class="mut"></div>
   <div class="kd-tabs"><button data-tab="ov">ภาพรวมทั้งปี</button><button data-tab="mo">รายเดือน</button></div><div id="kd-body"></div>
-  <div class="right">${canEditK(k)?'<button class="btn ghost" id="m-edit">✏️ เขียนผลวิเคราะห์ / Action Plan</button>':''}<button class="btn" id="m-close">ปิด</button></div>`);
-  const box=$('mbox');let cTab=tab||'ov';if($('m-edit'))$('m-edit').onclick=e=>{e.stopPropagation();box.onclick=null;E.y=y;editNote(id)};
+  <div class="right"><button class="btn ghost" id="m-pdf" title="ดาวน์โหลดหน้านี้เป็น PDF">⬇ PDF</button>${canEditK(k)?'<button class="btn ghost" id="m-edit">✏️ เขียนผลวิเคราะห์ / Action Plan</button>':''}<button class="btn" id="m-close">ปิด</button></div>`);
+  $('m-pdf').onclick=e=>rpSave(()=>rpYear([k],y),`KPI-${y}-${k.id}.pdf`,e.currentTarget);const box=$('mbox');let cTab=tab||'ov';if($('m-edit'))$('m-edit').onclick=e=>{e.stopPropagation();box.onclick=null;E.y=y;editNote(id)};
   const draw=()=>{box.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===cTab));$('kd-body').innerHTML=cTab==='ov'?overview():monthly()};
   box.onclick=e=>{const t=e.target.closest('[data-tab],[data-sm],[data-pm],[data-gm]');if(!t)return;
     if(t.dataset.tab)cTab=t.dataset.tab;else{cur=+(t.dataset.sm??t.dataset.pm??t.dataset.gm);cTab='mo'}draw()};
@@ -1058,6 +1077,67 @@ async function exportSlide(kind){if(!downloads)return tell('หน้านี�
     else{await loadLib(LIBS.ppt);const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title='HOSPITAL PERFORMANCE '+D.y;p.addSlide().addImage({data:png,x:0,y:0,w:13.333,h:7.5});const blob=await p.write({outputType:'blob'});await downloads.save({filename:name+'.pptx',data:blob})}
     toast('สร้างไฟล์เรียบร้อย')}catch(e){tell('สร้างไฟล์ไม่สำเร็จ: '+(e&&e.message||'error'))}finally{$('x-board').classList.remove('bd-exp');btn.disabled=false;btn.textContent=old}}
 $('x-pdf').onclick=()=>exportSlide('pdf');$('x-ppt').onclick=()=>exportSlide('ppt');
+
+/* ---------- รายงานผล KPI รายเดือนพร้อมผลวิเคราะห์ (PDF) ---------- */
+function rpDoc(title,sub){const host=document.createElement('div');host.id='rp-host';document.body.appendChild(host);const pages=[];let body;
+  const page=()=>{const d=document.createElement('div');d.className='rp';d.innerHTML=`<div class="rp-h"><img src="${HOSP_LOGO}" alt=""><div><h1>${esc(title())}</h1><small>${esc(sub())}</small></div></div><div class="rp-b"></div><div class="rp-f"><span>${esc(cfg('hospital'))} · HOSPITAL PERFORMANCE</span><span class="rp-n"></span></div>`;
+    host.appendChild(d);pages.push(d);body=d.querySelector('.rp-b')};
+  const over=()=>body.scrollHeight>body.clientHeight+1;
+  const node=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
+  /* ตารางที่ไหลต่อหน้าใหม่ได้ rows=[{mk(lines,cont)=>html,text}|{g:html}] ข้อความยาวจะแบ่งไปหน้าถัดไป ไม่ถูกตัดทิ้ง */
+  const table=(head,rows)=>{let tb,g='';const open=()=>{const t=node(`<table>${head}<tbody></tbody></table>`);body.appendChild(t);tb=t.querySelector('tbody')};
+    const row=h=>{const r=node(`<table><tbody>${h}</tbody></table>`).querySelector('tr');tb.appendChild(r);return r};
+    const next=()=>{const l=tb.lastElementChild,keep=l&&l.classList.contains('g')?l:null;if(keep)keep.remove();if(!tb.children.length)tb.parentNode.remove();page();open();if(keep)tb.appendChild(keep);else if(g)row(g.replace('</td>',' (ต่อ)</td>'))};
+    const fresh=()=>pages[pages.length-1].querySelector('.rp-b').children.length===1&&![...tb.children].some(r=>!r.classList.contains('g'));
+    open();rows.forEach(o=>{if(o.g){g=o.g;row(o.g);if(over()){next()}return}
+      let rest=rpLines(o.text),cont=false;for(;;){let r=row(o.mk(rest.join('\n'),cont));if(!over())return;r.remove();
+        let n=0,lo=1,hi=rest.length-1;while(lo<=hi){const mid=(lo+hi)>>1;r=row(o.mk(rest.slice(0,mid).join('\n'),cont));const bad=over();r.remove();if(bad)hi=mid-1;else{n=mid;lo=mid+1}}
+        const fr=fresh();if(n>=(fr?1:4)||(fr&&(n=1))){row(o.mk(rest.slice(0,n).join('\n'),cont));rest=rest.slice(n);if(!rest.length)return;cont=true}next()}})};
+  return{page,table,pages,add:h=>body.appendChild(node(h)),done:()=>pages.forEach((p,i)=>p.querySelector('.rp-n').textContent=`หน้า ${i+1} / ${pages.length}`),close:()=>host.remove()}}
+/* แบ่งข้อความเป็นบรรทัดย่อย บรรทัดยาวมากถูกหั่นเพื่อให้ขึ้นหน้าใหม่ได้ */
+function rpLines(t){return String(t||'').split('\n').flatMap(s=>s.length>500?s.match(/[\s\S]{1,500}(?:\s|$)|[\s\S]{1,500}/g):[s])}
+function rpRes(k,v){const p=pass(k,v);return{t:v==null?'-':fmt(v,k.unit),c:p===true?'ok':p===false?'bad':'',l:v==null?'-':p===true?'ผ่าน':p===false?'ไม่ผ่าน':'ติดตาม'}}
+const rpNote=(k,y,i)=>String(((val(k.id,y)||{}).mnote||{})[i]||'').trim();
+const rpStamp=()=>'พิมพ์เมื่อ '+new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+/* แบบที่ 1: เดือนเดียว ทุก KPI ในตารางเดียว */
+function rpMonth(ks,y,m){const has=ks.filter(k=>months(k.id,y)[m]!=null),bad=has.filter(k=>pass(k,months(k.id,y)[m])===false).length;
+  const d=rpDoc(()=>`ผลตัวชี้วัด (KPI) ประจำเดือน ${MONTHS[m]} ${y}`,()=>`มีผล ${has.length} KPI · ไม่ผ่านเป้า ${bad} KPI · ${rpStamp()}`);d.page();
+  const rows=[];CATS.forEach(c=>{const l=ks.filter(k=>k.cat===c.id);if(!l.length)return;rows.push({g:`<tr class="g"><td colspan="5">${esc(c.name)}</td></tr>`});
+    l.forEach(k=>{const r=rpRes(k,months(k.id,y)[m]);rows.push({text:rpNote(k,y,m)||'-',mk:(t,cont)=>`<tr><td>${esc(k.name)}${cont?' (ต่อ)':''}</td><td class="c">${tgt(k)}</td><td class="c ${r.c}">${esc(r.t)}</td><td class="c ${r.c}">${r.l}</td><td>${esc(t)}</td></tr>`})})});
+  d.table('<colgroup><col style="width:250px"><col style="width:105px"><col style="width:105px"><col style="width:75px"><col></colgroup><thead><tr><th>KPI</th><th class="c">เป้าหมาย</th><th class="c">ผล</th><th class="c">สถานะ</th><th>ผลวิเคราะห์</th></tr></thead>',rows);d.done();return d}
+/* แบบที่ 2: ทั้งปี แยกหน้าละ KPI มีกราฟ + ผล 12 เดือน + ผลวิเคราะห์ */
+function rpYear(ks,y){let k=ks[0];const d=rpDoc(()=>`${k.name} (${y})`,()=>`${(CATS.find(c=>c.id===k.cat)||{}).name||''}${k.owner?' · ผู้รับผิดชอบ '+k.owner:''} · ${rpStamp()}`);
+  ks.forEach(x=>{k=x;d.page();const vs=months(k.id,y),st=status(k,y,11),r=val(k.id,y)||{},sc=st.st==='ok'?'ok':st.st==='bad'?'bad':'';
+    d.add(`<div class="rp-i"><div><span>เป้าหมาย</span><b>${tgt(k)}</b></div><div><span>${st.manual?'ค่าสะสม':AGG[k.agg]||'ผลสะสม'}</span><b class="${sc}">${esc(st.v==null?'-':fmt(st.v,st.pr?'%':k.unit))}</b></div><div><span>สถานะ</span><b class="${sc}">${{ok:'ผ่าน',bad:'ไม่ผ่าน',info:'ติดตาม',na:'ไม่มีข้อมูล'}[st.st]}</b></div></div>`);
+    if(vs.some(v=>v!=null))d.add(`<div>${kpiChart(k,y,215)}</div>`);
+    d.add(`<table class="rp-m"><thead><tr><th style="width:52px">เดือน</th>${MONTHS.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody><tr><td><b>ผล</b></td>${vs.map(v=>`<td class="${rpRes(k,v).c}">${v==null?'-':+v.toFixed(2)}</td>`).join('')}</tr></tbody></table>`);
+    const rows=[];MONTHS.forEach((m,i)=>{const n=rpNote(k,y,i);if(!n)return;const q=rpRes(k,vs[i]);rows.push({text:n,mk:(t,cont)=>`<tr><td><b>${m}</b>${cont?' (ต่อ)':''}</td><td class="${q.c}">${esc(q.t)}</td><td>${esc(t)}</td></tr>`})});
+    if(String(r.note||'').trim())rows.push({text:r.note.trim(),mk:(t,cont)=>`<tr><td><b>ทั้งปี</b>${cont?' (ต่อ)':''}</td><td class="${sc}">${esc(st.v==null?'-':fmt(st.v,st.pr?'%':k.unit))}</td><td>${esc(t)}</td></tr>`});
+    if(rows.length)d.table('<colgroup><col style="width:80px"><col style="width:110px"><col></colgroup><thead><tr><th>เดือน</th><th>ผล</th><th>ผลวิเคราะห์</th></tr></thead>',rows);
+    const ac=acts(k.id,y);if(ac.length)d.table('<colgroup><col><col style="width:170px"><col style="width:110px"><col style="width:130px"></colgroup><thead><tr><th>Action Plan</th><th>ผู้รับผิดชอบ</th><th>กำหนดเสร็จ</th><th>สถานะ</th></tr></thead>',
+      ac.map(a=>({text:a.t,mk:(t,cont)=>`<tr><td>${esc(t)}</td><td>${cont?'':esc(a.who||'-')}</td><td>${cont?'':a.due?thDate(a.due):'-'}</td><td class="${isLate(a)?'bad':''}">${cont?'':(isLate(a)?'เลยกำหนด · ':'')+(AST[a.st]||AST.todo)}</td></tr>`})))});
+  d.done();return d}
+async function rpSave(make,filename,btn){if(!downloads)return tell('หน้านี้ยังไม่ได้รับสิทธิ์ดาวน์โหลดไฟล์');const old=btn.textContent;let d=null;btn.disabled=true;btn.textContent='กำลังสร้าง...';
+  try{await Promise.all([loadLib(LIBS.h2i),loadLib(LIBS.pdf),document.fonts.ready]);d=make();const n=d.pages.length,pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4',compress:true}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
+    await Promise.all([...d.pages[0].querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    const css=await htmlToImage.getFontEmbedCSS(d.pages[0]);
+    for(let i=0;i<n;i++){btn.textContent=`กำลังสร้าง ${i+1}/${n}`;const img=await htmlToImage.toJpeg(d.pages[i],{quality:.92,backgroundColor:'#ffffff',width:1123,height:794,pixelRatio:n>1?2:3,fontEmbedCSS:css});if(i)pdf.addPage('a4','landscape');pdf.addImage(img,'JPEG',0,0,W,H)}
+    await downloads.save({filename,data:pdf.output('blob')});toast(`สร้าง PDF เรียบร้อย ${n} หน้า`);return true}
+  catch(e){tell('สร้างไฟล์ไม่สำเร็จ: '+(e&&e.message||'error'))}finally{if(d)d.close();btn.disabled=false;btn.textContent=old}}
+function reportDialog(y,m){
+  openModal(`<h2>ดาวน์โหลดผล KPI พร้อมผลวิเคราะห์ (PDF)</h2><div class="desc">ปี ${y} · กระดาษ A4 แนวนอน</div>${PEND.size?`<div class="note">มี ${PEND.size} ช่องที่ยังไม่ได้บันทึก จะไม่อยู่ในไฟล์นี้</div>`:''}<div class="form">
+   <label for="rp-t">รูปแบบ</label><select id="rp-t"><option value="m">รายเดือน: ทุก KPI ของเดือนที่เลือก</option><option value="y">ทั้งปี: หน้าละ 1 KPI มีกราฟและผล 12 เดือน</option></select>
+   <label for="rp-m" id="rp-ml">เดือน</label><select id="rp-m">${MONTHS.map((x,i)=>`<option value="${i}" ${i===m?'selected':''}>${x} ${y}</option>`).join('')}</select>
+   <label for="rp-c">หมวด</label><select id="rp-c"><option value="">ทุกหมวด</option>${CATS.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+   <label for="rp-a">KPI ที่แสดง</label><select id="rp-a"><option value="">เฉพาะ KPI ที่มีผลหรือผลวิเคราะห์</option><option value="1">ทุก KPI (ไม่มีผลแสดง "-")</option></select></div>
+   <p class="mut" id="rp-n"></p><div class="right"><button class="btn ghost" id="rp-x">ปิด</button><button class="btn" id="rp-s">⬇ ดาวน์โหลด PDF</button></div>`);
+  const pick=()=>{const t=$('rp-t').value,mm=+$('rp-m').value,c=$('rp-c').value,all=$('rp-a').value;
+    const has=k=>t==='m'?months(k.id,y)[mm]!=null||rpNote(k,y,mm):months(k.id,y).some(v=>v!=null)||isNum((val(k.id,y)||{}).ytd)||String((val(k.id,y)||{}).note||'').trim()||MONTHS.some((_,i)=>rpNote(k,y,i))||acts(k.id,y).length;
+    return{t,mm,ks:KPIS.filter(k=>(!c||k.cat===c)&&(all||has(k)))}};
+  const sync=()=>{const p=pick();$('rp-m').disabled=p.t!=='m';$('rp-n').textContent=p.ks.length?`จะได้ ${p.ks.length} KPI`:'ไม่มี KPI ที่มีผลตามที่เลือก';$('rp-s').disabled=!p.ks.length;MD=false};
+  ['rp-t','rp-m','rp-c','rp-a'].forEach(i=>$(i).onchange=sync);sync();$('rp-x').onclick=closeModal;
+  $('rp-s').onclick=async e=>{const p=pick();if(await rpSave(()=>p.t==='m'?rpMonth(p.ks,y,p.mm):rpYear(p.ks,y),p.t==='m'?`KPI-${y}-${String(p.mm+1).padStart(2,'0')}.pdf`:`KPI-${y}-รายตัว.pdf`,e.currentTarget)&&$('rp-s'))closeModal()}}
+$('x-rep').onclick=()=>reportDialog(D.y,D.m??lastMonth(D.y));$('e-rep').onclick=()=>reportDialog(E.y,E.mode==='month'&&E.m!=null?E.m:lastMonth(E.y));
 
 let ready=false,got={c:false,k:false};
 let timer=null;
