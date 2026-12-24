@@ -89,7 +89,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
 .note{background:var(--badbg);color:var(--bad);border-radius:8px;padding:9px 12px;font-size:14px;margin:10px 0}
 .info{background:var(--soft);border-radius:8px;padding:9px 12px;font-size:14px;margin-bottom:12px}
 .modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
-.modal.on{display:flex}.modal2{z-index:12}
+.modal.on{display:flex}#e-table input::placeholder{color:var(--mut);opacity:1}.modal2{z-index:12}
 .mn-row{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.mn-row textarea{width:100%;margin-top:4px}.mn-h{display:flex;gap:10px;align-items:center}.mn-h .ok{color:var(--ok);font-weight:700}.mn-h .bad{color:var(--bad);font-weight:700}
 .mn-list{display:grid;gap:8px}.mn-item{display:grid;grid-template-columns:110px 1fr;gap:10px;border-left:5px solid var(--na);background:light-dark(#f6f7fb,#1b2140);border-radius:8px;padding:8px 12px}.mn-item.ok{border-color:var(--ok)}.mn-item.bad{border-color:var(--bad)}.mn-m{display:flex;flex-direction:column}.mn-m span{font-size:13px;color:var(--mut)}.mn-t{white-space:pre-wrap}
 .box{background:var(--panel);border-radius:14px;max-width:840px;width:100%;max-height:90vh;overflow:auto;padding:20px}
@@ -274,7 +274,7 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
   <div class="bar">
     <label>ปี พ.ศ. <select id="e-year"></select></label>
     <label>แผนก/ผู้รับผิดชอบ <select id="e-owner"></select></label>
-    <span class="mut">พิมพ์ตัวเลขได้เลย (Enter = ไปเดือนถัดไป ครบ ธ.ค. แล้วขึ้น KPI ตัวถัดไป) ช่องที่แก้จะเป็นสีเหลือง แล้วกด <b>💾 บันทึก</b> ด้านล่าง · หน่วย % กรอกเป็นตัวเลข เช่น 93.75 · จุดสีส้มมุมช่อง = เดือนนั้นมีผลวิเคราะห์ (ชี้เมาส์เพื่ออ่าน)</span>
+    <span class="mut">พิมพ์ตัวเลขได้เลย (Enter = ไปเดือนถัดไป ครบ ธ.ค. แล้วขึ้น KPI ตัวถัดไป) ช่องที่แก้จะเป็นสีเหลือง แล้วกด <b>💾 บันทึก</b> ด้านล่าง · <b>เดือนที่ไม่มีผลให้ใส่ "-" หรือเว้นว่าง ห้ามใส่ 0</b> (0 = มีผลและผลเป็นศูนย์) · หน่วย % กรอกเป็นตัวเลข เช่น 93.75 · จุดสีส้มมุมช่อง = เดือนนั้นมีผลวิเคราะห์ (ชี้เมาส์เพื่ออ่าน)</span>
   </div>
   <div id="e-ro" class="info hide">คุณมีสิทธิ์ดูอย่างเดียว หากต้องการกรอกข้อมูล ติดต่อศูนย์ข้อมูลคุณภาพเพื่อขอสิทธิ์ผู้แก้ไข</div>
   <div class="em-mode"><button data-emode="year">📅 ตารางทั้งปี</button><button data-emode="month">📝 กรอกทีละเดือน</button></div>
@@ -454,6 +454,7 @@ async function kpiDetail(id,tab,selM){const k=KPIS.find(x=>x.id===id);if(!k)retu
   s+=`<polyline fill="none" stroke="var(--navy)" stroke-width="2" points="${vals.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
   vals.forEach((v,i)=>{s+=`<text x="${X(i)}" y="${H-P+20}" font-size="12" text-anchor="middle" fill="var(--ink)">${MONTHS[i]}</text>`;
     if(note(i))s+=`<circle cx="${X(i)}" cy="${v==null?H-P:Y(v)}" r="9" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
+    if(v==null)s+=`<text x="${X(i)}" y="${H-P-8}" font-size="13" text-anchor="middle" fill="var(--mut)">-</text>`;
     if(v!=null){const ok=pass(k,v);s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${ok==null?'var(--navy)':ok?'var(--ok)':'var(--bad)'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="11" text-anchor="middle" fill="var(--ink)">${+v.toFixed(2)}</text>`}
     s+=`<rect data-pm="${i}" x="${X(i)-22}" y="${P/2}" width="44" height="${H-P/2}" fill="transparent" style="cursor:pointer"><title>${MONTHS[i]}: คลิกเพื่อดูคำชี้แจงเดือนนี้</title></rect>`});
   s+='</svg>';const st=status(k,y,11);
@@ -492,8 +493,10 @@ function canEditK(k){return canWrite&&!(typeof myRole!=='undefined'&&myRole==='e
 function stored(id,y,f){const r=val(id,y)||{};if(f==='note')return r.note||'';if(f.startsWith('mn'))return String((r.mnote||{})[f.slice(2)]||'');const v=r[f];return isNum(v)?String(v):''}
 function pkey(id,y,f){return id+'|'+y+'|'+f}
 function pget(id,y,f){const k=pkey(id,y,f);return PEND.has(k)?PEND.get(k):stored(id,y,f)}
-function pset(id,y,f,raw){const k=pkey(id,y,f);if(raw.trim()===stored(id,y,f).trim())PEND.delete(k);else PEND.set(k,raw);saveBar()}
-function numOf(raw){const t=String(raw).replace(/,/g,'').trim();return t===''?null:+t}
+function pset(id,y,f,raw){const k=pkey(id,y,f);if(f!=='note'&&!f.startsWith('mn')&&noRes(raw))raw='';if(raw.trim()===stored(id,y,f).trim())PEND.delete(k);else PEND.set(k,raw);saveBar()}
+/* "-" = เดือนนั้นไม่มีผล (เก็บเป็นช่องว่าง ไม่นำไปคำนวณ) */
+const noRes=t=>/^[-–—]$/.test(String(t).trim());
+function numOf(raw){const t=String(raw).replace(/,/g,'').trim();return t===''||noRes(t)?null:+t}
 function saveBar(){const n=PEND.size,b=$('e-save');b.classList.toggle('hide',!n||page!=='entry');$('e-savemsg').innerHTML=`✏️ แก้ไขแล้ว <b>${n}</b> ช่อง ยังไม่ได้บันทึก`}
 addEventListener('beforeunload',e=>{if(PEND.size){e.preventDefault();e.returnValue=''}});
 function renderEntry(){yearOpts($('e-year'),E.y);const os=owners();if(E.owner&&!os.includes(E.owner))E.owner='';
@@ -512,7 +515,7 @@ function renderEntryYear(){if(E.cat!=='all'&&!CATS.find(c=>c.id===E.cat))E.cat='
   ks.forEach(k=>{if(E.cat==='all'||E.owner){if(k.cat!==lastCat){const c=CATS.find(c=>c.id===k.cat);h+=`<tr class="e-grp"><td colspan="16">${esc(c?c.name:'')}</td></tr>`;lastCat=k.cat}}
     const r=val(k.id,E.y)||{},dis=canEditK(k)?'':'disabled',mn=r.mnote||{};
     h+=`<tr data-row="${esc(k.id)}"><td class="name">${esc(k.name)}<div class="mut">${esc(k.unit)} · ${AGG[k.agg]||''}${k.owner?' · '+esc(k.owner):''}</div></td><td>${tgt(k)}</td>`+
-    MONTHS.map((_,i)=>{const f='m'+i,raw=pget(k.id,E.y,f),nt=String(pget(k.id,E.y,'mn'+i)).trim();return `<td class="ec${nt?' hn':''}" ${nt?`title="${esc(MONTHS[i])}: ${esc(nt)}"`:''}><input type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(k.name)} ${MONTHS[i]}" data-k="${esc(k.id)}" data-f="${f}" value="${esc(raw)}" class="${cellCls(k,f,raw)}" ${dis}></td>`}).join('')+
+    MONTHS.map((_,i)=>{const f='m'+i,raw=pget(k.id,E.y,f),nt=String(pget(k.id,E.y,'mn'+i)).trim();return `<td class="ec${nt?' hn':''}" ${nt?`title="${esc(MONTHS[i])}: ${esc(nt)}"`:''}><input type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(k.name)} ${MONTHS[i]}" data-k="${esc(k.id)}" data-f="${f}" value="${esc(raw)}" placeholder="-" class="${cellCls(k,f,raw)}" ${dis}></td>`}).join('')+
     `<td class="num" data-ytd="${esc(k.id)}"></td><td><button class="btn ghost sm e-an" data-note="${esc(k.id)}">${noteLbl(k)}</button></td></tr>`});
   if(!ks.length)h+='<tr><td colspan="16" class="mut">ไม่มี KPI ในกลุ่มนี้</td></tr>';
   $('e-table').innerHTML=h;patchEntry()}
@@ -534,7 +537,7 @@ function renderEntryMonth(){if(E.m==null)E.m=lastMonth(E.y);const m=E.m,ks=mKpis
   let h='';CATS.forEach(c=>{const l=ks.filter(k=>k.cat===c.id&&show(k));if(!l.length)return;h+=`<div class="em-cat">${esc(c.name)}</div>`;
     l.forEach(k=>{const raw=pget(k.id,E.y,'m'+m),nt=pget(k.id,E.y,'mn'+m),ed=canEditK(k)?'':'disabled';
       h+=`<div class="em-row" data-row="${esc(k.id)}"><div class="em-k"><b>${esc(k.name)}</b><small>เป้าหมาย ${tgt(k)}${k.owner?' · '+esc(k.owner):''}</small></div>
-      <div class="em-v"><input type="text" inputmode="decimal" autocomplete="off" data-k="${esc(k.id)}" data-f="m${m}" value="${esc(raw)}" placeholder="ผล (${esc(k.unit||'')})" aria-label="ผล ${esc(k.name)} ${MONTHS[m]}" ${ed}><span class="em-st"></span></div>
+      <div class="em-v"><input type="text" inputmode="decimal" autocomplete="off" data-k="${esc(k.id)}" data-f="m${m}" value="${esc(raw)}" placeholder="ผล (${esc(k.unit||'')}) หรือ -" aria-label="ผล ${esc(k.name)} ${MONTHS[m]}" ${ed}><span class="em-st"></span></div>
       <div class="em-n"><textarea rows="1" data-k="${esc(k.id)}" data-f="mn${m}" placeholder="ผลวิเคราะห์: สาเหตุ / การแก้ไข" ${ed}>${esc(nt)}</textarea></div></div>`})});
   $('e-mlist').innerHTML=h||'<div class="mut" style="padding:16px">ไม่มี KPI ในรายการนี้</div>';patchMonth()}
 function patchMonth(){const m=E.m;document.querySelectorAll('#e-mlist .em-row').forEach(row=>{const k=KPIS.find(x=>x.id===row.dataset.row);if(!k)return;
@@ -708,7 +711,7 @@ $('t-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const y=+$
   if(h[0]!=='รหัส'||mi.includes(-1))return tell('รูปแบบไฟล์ไม่ตรง กรุณาใช้ไฟล์ที่ส่งออกจากระบบนี้');
   const todo=rows.slice(1).filter(r=>r[0]&&KPIS.some(k=>k.id===r[0].trim()));
   if(!todo.length)return tell('ไม่พบรหัส KPI ในไฟล์ที่ตรงกับทะเบียน KPI');
-  const badC=[];todo.forEach(r=>mi.concat(yi>=0?[yi]:[]).forEach(c=>{const s=(r[c]||'').replace(/[%,\s]/g,'');if(s!==''&&!isFinite(s))badC.push(r[0].trim()+' '+h[c]+': '+r[c])}));
+  const badC=[];todo.forEach(r=>mi.concat(yi>=0?[yi]:[]).forEach(c=>{const s=(r[c]||'').replace(/[%,\s]/g,'');if(s!==''&&!noRes(s)&&!isFinite(s))badC.push(r[0].trim()+' '+h[c]+': '+r[c])}));
   if(badC.length)return tell('ยังไม่ได้นำเข้า เพราะพบช่องที่ไม่ใช่ตัวเลข กรุณาแก้ในไฟล์ก่อน:\n'+badC.slice(0,8).join('\n')+(badC.length>8?`\nและอีก ${badC.length-8} ช่อง`:''));
   if(!await ask(`นำเข้าผลปี ${y} จำนวน ${todo.length} KPI?\nค่ารายเดือนของ KPI เหล่านี้จะถูกแทนที่ด้วยค่าในไฟล์ (ช่องว่างในไฟล์ = ลบค่าเดิม)`,'นำเข้า'))return;
   const n=s=>{s=(s||'').replace(/[%,\s]/g,'');return s===''||isNaN(s)?null:+s};let ok=0;
