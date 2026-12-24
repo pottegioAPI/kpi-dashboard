@@ -102,6 +102,10 @@ input.dirty,textarea.dirty,.entry td input.dirty{background:#fff7c2!important;bo
 .rp .ok{color:#15803d;font-weight:700}.rp .bad{color:#c22f1c;font-weight:700}
 .rp-m{margin:6px 0 12px!important}.rp-m th,.rp-m td{text-align:center;padding:5px 2px}
 .rp-i{display:flex;gap:10px;margin-bottom:8px}.rp-i div{flex:1;background:#f3f4fa;border-radius:8px;padding:7px 12px}.rp-i span{display:block;font-size:11.5px;color:#5f6677}.rp-i b{font-size:15px}
+.rp-tools{display:flex;gap:8px;align-items:center;margin:14px 0 8px;flex-wrap:wrap}.rp-tools input{flex:1;min-width:180px;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.rp-list{border:1px solid var(--line);border-radius:8px;max-height:38vh;overflow:auto}
+.rp-list label{display:flex;gap:10px;align-items:center;padding:7px 12px;cursor:pointer;border-top:1px solid var(--line);font-size:14px}.rp-list label:first-child{border-top:0}.rp-list label:hover{background:var(--soft)}
+.rp-list label.g{background:var(--soft);font-weight:700;position:sticky;top:0}.rp-list label:not(.g){padding-left:28px}.rp-list input{width:18px;height:18px;flex:none;margin:0}.rp-list span{flex:1}.rp-list small{color:var(--mut);white-space:nowrap}
 .modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 .modal.on{display:flex}#e-table input::placeholder{color:var(--mut);opacity:1}.modal2{z-index:12}
 .mn-row{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.mn-row textarea{width:100%;margin-top:4px}.mn-h{display:flex;gap:10px;align-items:center}.mn-h .ok{color:var(--ok);font-weight:700}.mn-h .bad{color:var(--bad);font-weight:700}
@@ -1125,18 +1129,28 @@ async function rpSave(make,filename,btn){if(!downloads)return tell('หน้า
     await downloads.save({filename,data:pdf.output('blob')});toast(`สร้าง PDF เรียบร้อย ${n} หน้า`);return true}
   catch(e){tell('สร้างไฟล์ไม่สำเร็จ: '+(e&&e.message||'error'))}finally{if(d)d.close();btn.disabled=false;btn.textContent=old}}
 function reportDialog(y,m){
-  openModal(`<h2>ดาวน์โหลดผล KPI พร้อมผลวิเคราะห์ (PDF)</h2><div class="desc">ปี ${y} · กระดาษ A4 แนวนอน</div>${PEND.size?`<div class="note">มี ${PEND.size} ช่องที่ยังไม่ได้บันทึก จะไม่อยู่ในไฟล์นี้</div>`:''}<div class="form">
-   <label for="rp-t">รูปแบบ</label><select id="rp-t"><option value="m">รายเดือน: ทุก KPI ของเดือนที่เลือก</option><option value="y">ทั้งปี: หน้าละ 1 KPI มีกราฟและผล 12 เดือน</option></select>
-   <label for="rp-m" id="rp-ml">เดือน</label><select id="rp-m">${MONTHS.map((x,i)=>`<option value="${i}" ${i===m?'selected':''}>${x} ${y}</option>`).join('')}</select>
-   <label for="rp-c">หมวด</label><select id="rp-c"><option value="">ทุกหมวด</option>${CATS.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
-   <label for="rp-a">KPI ที่แสดง</label><select id="rp-a"><option value="">เฉพาะ KPI ที่มีผลหรือผลวิเคราะห์</option><option value="1">ทุก KPI (ไม่มีผลแสดง "-")</option></select></div>
-   <p class="mut" id="rp-n"></p><div class="right"><button class="btn ghost" id="rp-x">ปิด</button><button class="btn" id="rp-s">⬇ ดาวน์โหลด PDF</button></div>`);
-  const pick=()=>{const t=$('rp-t').value,mm=+$('rp-m').value,c=$('rp-c').value,all=$('rp-a').value;
-    const has=k=>t==='m'?months(k.id,y)[mm]!=null||rpNote(k,y,mm):months(k.id,y).some(v=>v!=null)||isNum((val(k.id,y)||{}).ytd)||String((val(k.id,y)||{}).note||'').trim()||MONTHS.some((_,i)=>rpNote(k,y,i))||acts(k.id,y).length;
-    return{t,mm,ks:KPIS.filter(k=>(!c||k.cat===c)&&(all||has(k)))}};
-  const sync=()=>{const p=pick();$('rp-m').disabled=p.t!=='m';$('rp-n').textContent=p.ks.length?`จะได้ ${p.ks.length} KPI`:'ไม่มี KPI ที่มีผลตามที่เลือก';$('rp-s').disabled=!p.ks.length;MD=false};
-  ['rp-t','rp-m','rp-c','rp-a'].forEach(i=>$(i).onchange=sync);sync();$('rp-x').onclick=closeModal;
-  $('rp-s').onclick=async e=>{const p=pick();if(await rpSave(()=>p.t==='m'?rpMonth(p.ks,y,p.mm):rpYear(p.ks,y),p.t==='m'?`KPI-${y}-${String(p.mm+1).padStart(2,'0')}.pdf`:`KPI-${y}-รายตัว.pdf`,e.currentTarget)&&$('rp-s'))closeModal()}}
+  openModal(`<div id="rp-box"><h2>ดาวน์โหลดผล KPI พร้อมผลวิเคราะห์ (PDF)</h2><div class="desc">ปี ${y} · กระดาษ A4 แนวนอน</div>${PEND.size?`<div class="note">มี ${PEND.size} ช่องที่ยังไม่ได้บันทึก จะไม่อยู่ในไฟล์นี้</div>`:''}<div class="form">
+   <label for="rp-t">รูปแบบ</label><select id="rp-t"><option value="m">รายเดือน: รวม KPI ที่เลือกในตารางเดียว</option><option value="y">ทั้งปี: หน้าละ 1 KPI มีกราฟและผล 12 เดือน</option></select>
+   <label for="rp-m">เดือน</label><select id="rp-m">${MONTHS.map((x,i)=>`<option value="${i}" ${i===m?'selected':''}>${x} ${y}</option>`).join('')}</select></div>
+   <div class="rp-tools"><input type="search" id="rp-q" placeholder="🔎 ค้นหา KPI" aria-label="ค้นหา KPI"><button class="btn ghost sm" id="rp-all">เลือกทั้งหมด</button><button class="btn ghost sm" id="rp-none">ไม่เลือกเลย</button></div>
+   <div class="rp-list" id="rp-l"></div>
+   <div class="right" style="justify-content:space-between;align-items:center"><span id="rp-n" aria-live="polite"></span><span style="display:flex;gap:8px"><button class="btn ghost" id="rp-x">ปิด</button><button class="btn" id="rp-s">⬇ ดาวน์โหลด PDF</button></span></div></div>`);
+  /* sel = KPI ที่ติ๊กไว้ ค้นหาแล้วตัวที่ซ่อนอยู่ยังถูกเลือกเหมือนเดิม; ถ้าผู้ใช้ยังไม่ได้ติ๊กเอง ให้เลือกตัวที่มีผลอัตโนมัติ */
+  let sel=new Set(),touched=false;const ty=()=>$('rp-t').value,mo=()=>+$('rp-m').value;
+  const has=k=>{const r=val(k.id,y)||{},vs=months(k.id,y);return !!(ty()==='m'?vs[mo()]!=null||rpNote(k,y,mo()):vs.some(v=>v!=null)||isNum(r.ytd)||String(r.note||'').trim()||MONTHS.some((_,i)=>rpNote(k,y,i))||acts(k.id,y).length)};
+  const vis=()=>{const q=$('rp-q').value.trim().toLowerCase();return KPIS.filter(k=>!q||(k.name+' '+k.id+' '+(k.owner||'')).toLowerCase().includes(q))};
+  const count=()=>{const n=KPIS.filter(k=>sel.has(k.id)).length;$('rp-n').innerHTML=n?`เลือกแล้ว <b>${n}</b> KPI`:'กรุณาเลือกอย่างน้อย 1 KPI';$('rp-s').disabled=!n;
+    document.querySelectorAll('#rp-l [data-rc]').forEach(b=>{const l=vis().filter(k=>k.cat===b.dataset.rc),c=l.filter(k=>sel.has(k.id)).length;b.checked=c===l.length;b.indeterminate=c>0&&c<l.length})};
+  const draw=()=>{const v=vis();$('rp-l').innerHTML=CATS.map(c=>{const l=v.filter(k=>k.cat===c.id);return l.length?`<label class="g"><input type="checkbox" data-rc="${esc(c.id)}"><span>${esc(c.name)}</span></label>`+l.map(k=>`<label><input type="checkbox" data-rk="${esc(k.id)}" ${sel.has(k.id)?'checked':''}><span>${esc(k.name)}</span><small>${ty()==='m'&&months(k.id,y)[mo()]!=null?esc(fmt(months(k.id,y)[mo()],k.unit)):has(k)?'':'ไม่มีผล'}</small></label>`).join(''):''}).join('')||'<div class="mut" style="padding:14px">ไม่พบ KPI ที่ค้นหา</div>';count()};
+  const reset=()=>{if(!touched)sel=new Set(KPIS.filter(has).map(k=>k.id));$('rp-m').disabled=ty()!=='m';draw()};
+  $('rp-box').addEventListener('input',e=>e.stopPropagation());
+  $('rp-t').onchange=$('rp-m').onchange=reset;$('rp-q').oninput=draw;
+  $('rp-l').onchange=e=>{const b=e.target;touched=true;if(b.dataset.rk)b.checked?sel.add(b.dataset.rk):sel.delete(b.dataset.rk);
+    else{vis().filter(k=>k.cat===b.dataset.rc).forEach(k=>b.checked?sel.add(k.id):sel.delete(k.id));document.querySelectorAll('#rp-l [data-rk]').forEach(x=>x.checked=sel.has(x.dataset.rk))}count()};
+  $('rp-all').onclick=()=>{touched=true;vis().forEach(k=>sel.add(k.id));draw()};$('rp-none').onclick=()=>{touched=true;sel.clear();draw()};
+  reset();$('rp-x').onclick=closeModal;
+  $('rp-s').onclick=async e=>{const t=ty(),mm=mo(),ks=KPIS.filter(k=>sel.has(k.id)),part=ks.length===1?'-'+ks[0].id:touched?`-เลือก${ks.length}ตัว`:'';
+    if(await rpSave(()=>t==='m'?rpMonth(ks,y,mm):rpYear(ks,y),(t==='m'?`KPI-${y}-${String(mm+1).padStart(2,'0')}`:`KPI-${y}-ทั้งปี`)+part+'.pdf',e.currentTarget)&&$('rp-s'))closeModal()}}
 $('x-rep').onclick=()=>reportDialog(D.y,D.m??lastMonth(D.y));$('e-rep').onclick=()=>reportDialog(E.y,E.mode==='month'&&E.m!=null?E.m:lastMonth(E.y));
 
 let ready=false,got={c:false,k:false};
